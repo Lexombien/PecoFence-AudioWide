@@ -1,0 +1,70 @@
+AudioWide 2.9.0 · Tiện ích Phổ nhạc rộng cho PecoFence
+
+1. Nạp tiện ích
+
+Trong PecoFence, vào Cài đặt → Công cụ → Nạp tiện ích từ máy… rồi chọn thư mục audio-wide chứa plugin.json và README.md. Giữ nguyên các tệp trong thư mục. Nếu đang dùng phiên bản cũ, nạp lại tiện ích, rồi mở lại khung Phổ nhạc rộng.
+
+Nhấp đúp chuột trái vào vùng hiệu ứng để hiện thanh điều khiển. Rê chuột hoặc bấm một lần sẽ không hiện thanh. Nhấp đúp lần nữa, nhấn Esc hoặc đưa chuột ra ngoài khung để ẩn. Khi đóng bảng Tùy chỉnh, thanh vẫn ẩn. Nhấp đúp vào vùng hiệu ứng để mở lại.
+
+2. Tự nhận âm thanh khi đăng nhập Windows
+
+Nhấp đúp vào vùng hiệu ứng → Tùy chỉnh → Âm thanh. Chọn AudioWide-2.9.exe trong thư mục Am-thanh-Windows bên cạnh audio-wide. PecoFence lưu liên kết cho khung này. Bấm Mở EXE · Chọn loa rồi chọn loa, tai nghe hoặc Theo thiết bị mặc định của Windows. Bấm Lưu và chạy cùng Windows. Nếu bản cũ đang chạy, lệnh Lưu sẽ chuyển sang bản mới. Giữ nguyên vị trí tệp. Đổi EXE nếu anh chuyển thư mục.
+
+Bật Tự động Windows. Khi đang dùng Sys hoặc Mic, bấm Dùng Windows để về nguồn tự động. Kiểm tra dòng ● AudioWide 2.9. Nên bật Bắt nhịp nhanh nếu hình đi sau nhạc. PecoFence cũng cần chạy khi đăng nhập để khung tự hiện.
+
+Muốn đổi loa, bấm Mở EXE · Chọn loa rồi lưu lại. Chương trình nhớ mã thiết bị thay vì vị trí trong danh sách. Nếu loa ngắt kết nối, chương trình đợi loa đó hoặc anh có thể chọn lại. Tắt tự chạy trong EXE để dừng hẳn. Bỏ dấu Tự động Windows chỉ ngắt kết nối trong khung hiện tại.
+
+Chọn lại Sys mở bảng chia sẻ cho phiên hiện tại, kể cả khi đang dùng Sys. Chọn cửa sổ mong muốn, bật Share with system audio và bấm Share with Audio. Nếu hủy, nguồn cũ vẫn chạy. Các ô Smooth là cửa sổ, không phải số loa. WebView yêu cầu xác nhận khi chia sẻ lại. Để dùng tự động sau khi đăng nhập, chọn đầu phát bằng EXE.
+
+3. Hiệu ứng, âm thanh và ảnh
+
+Tùy chỉnh → Âm thanh → Hình dáng cột. Mục này hiện khi chọn Vạch, Lano, Monstercat, Khối, Chấm, Gương đôi, Đèn LED, Thành phố, Tia tròn, Mống mắt, Viền bốn phía, Hai bên hoặc Viền hạt.
+
+• Độ rộng cột tính theo phần chiều ngang dành cho mỗi cột. Kéo hết về trái để dùng độ rộng gốc. Chọn 100% để các cột lấp đầy chiều ngang. Khoảng cách 100% giữ dãy trải đều, 0% kéo các cột sát nhau về giữa. Với các vòng tròn, giảm khoảng cách sẽ làm tia dày hơn để giữ kín vòng. Đặt lại cột chỉ khôi phục kiểu đang chọn. Để thử, chọn Monstercat, độ rộng 78% và khoảng cách 45%.
+• Bắt nhịp nhanh mặc định bật. Tiện ích dùng cửa sổ phân tích ngắn hơn cho tiếng trống và cập nhật phổ thường xuyên hơn khi dùng AudioWide-2.9.exe. Đổi lại, các tần số trầm gần nhau có thể cùng lên một lúc. Tắt tùy chọn này để xem kỹ dải thấp hoặc giảm số lần lấy dữ liệu. Bridge cũ chỉ cung cấp các nhóm tần số cố định.
+• Hạ mượt mặc định bật ở 420 ms. Thanh Thời gian hạ (200–1200 ms) đặt thời gian để cột giảm còn khoảng 10% chiều cao khi âm thanh ngừng. Kéo lên 550–700 ms để hạ chậm hơn. Thanh này chỉ tác động lúc hạ. Tắt cả Hạ mượt và Bắt nhịp nhanh để dùng phản hồi như bản 2.7. Hai tùy chọn này áp dụng chung cho cả khung.
+
+Bấm tên hiệu ứng rồi kéo Cỡ hiệu ứng (50–200%). Thanh này cũng nằm trong Tùy chỉnh → Màu & chữ. Có thể đặt chuột lên tên hiệu ứng và cuộn từng 5%. Bấm ↺ để về 100%. Kích thước được lưu riêng cho từng kiểu.
+
+Khi phóng to, sóng và cột tăng chiều cao để giữ đủ hai đầu dải tần. Các hình tròn và đa giác phóng từ tâm cùng chữ và ảnh bên trong. Kiểu viền thay đổi độ vươn vào trong khung. Ảnh nền khung và hai lớp Hạt bay giữ kích thước riêng. Với khung nhỏ nên thử 110–120% trước vì phần vượt khung sẽ bị cắt.
+
+Kéo thanh tiêu đề AudioWide để di chuyển bảng trong khung tiện ích. Vị trí được lưu trên máy. Nhấp đúp thanh tiêu đề để trở về vị trí ban đầu. Bấm dấu trừ để thu gọn và bấm ô vuông để mở lại. Giữ nút hình mắt để ẩn toàn bộ bảng đến khi thả chuột. Khi kéo thanh trượt, bảng tự mờ để dễ xem thay đổi.
+
+Ảnh nền → Cả khung đặt nền chung. Ảnh nền → Trong hình cho phép chọn ảnh riêng cho TrapNation, The Dark Triad, Tia tròn, Hoa nhạc, Quỹ đạo, Vân nước, Đĩa than, Mống mắt, Lục giác, Nhật thực và Lăng kính. Nếu đang dùng kiểu sóng hay cột, chọn một kiểu có hình trong danh sách để xem ngay.
+
+Bấm Chọn ảnh hoặc Dùng ảnh nền để sao chép nền hiện tại vào hình. Thay đổi nền khung sau đó không ảnh hưởng đến bản sao. Có thể chỉnh thu phóng, căn ngang, căn dọc và độ đậm. Khi đã phủ kín một chiều, hãy tăng thu phóng trước khi dịch ảnh theo chiều đó. Ảnh giữ thẳng khi viền xoay. Cả 11 kiểu trong danh sách đều cho nhập tối đa 3 dòng chữ ngay dưới phần chỉnh ảnh. Khi anh nhập chữ, tiện ích tự bật Hiện chữ trên ảnh. Bỏ dấu chọn để ẩn chữ mà vẫn giữ nội dung. Thay ảnh vẫn giữ chữ, màu và lựa chọn ẩn hoặc hiện. Ảnh riêng của TrapNation được ưu tiên hơn bìa nhạc. Bỏ ảnh trong hình để quay về cách hiển thị cũ.
+
+Ảnh nền → Trong hình → Ảnh nảy theo bass. Chọn ảnh trước để hiện tùy chọn này. Mặc định tắt. Độ nảy từ 1–40% đặt mức phóng thêm tối đa khi có tiếng trống. Thử 12–18% để ảnh nảy nhẹ. Ảnh thu về vùng đã căn sau mỗi nhịp. Chữ và đường viền giữ chuyển động riêng. Tùy chọn được lưu cho từng kiểu và hoạt động kể cả khi tắt hạt bay.
+
+Màu & chữ → Tên bài hát. Bật “Hiện tên bài đang phát” trong cài đặt tiện ích PecoFence. Chọn Dưới hiệu ứng để dành một hàng bên dưới. Có thể kéo tên trực tiếp trên màn hình hoặc chỉnh Ngang, Dọc. Chọn cỡ 9–56 px, màu đơn hay dải màu. Bỏ Nền tên bài hát để chỉ hiện chữ hoặc chọn màu nền và độ đậm. Các thiết lập này dùng chung cho cả 40 kiểu trong khung. Tên dài được rút gọn, rê chuột lên tên để xem đầy đủ. Với khung thấp, cỡ chữ sẽ tự giảm để vừa chỗ. Khi trình phát chưa cung cấp tên bài, chỉ có mẫu trong bảng chỉnh.
+
+• Bấm tên hiệu ứng để mở thư viện 40 kiểu có hình xem trước. Hai mũi tên chuyển nhanh. Nhóm Viền vẽ theo bốn cạnh của khung tiện ích. Kéo khung bằng kích thước ảnh hoặc màn hình nếu muốn viền chạy sát mép.
+• Trong Âm thanh, nhập Từ và Đến bằng Hz, rồi bấm Áp dụng. Mặc định 1–15000, giới hạn 1–20000. Thử 35–12000 cho nhạc thông thường hoặc 30–300 cho âm trầm. Các cột được chia gần theo thang logarit. Ô Cột nhận 16–256 ở kiểu có hỗ trợ. Mốc tần số là giới hạn phân tích, độ phân giải và mức thu thực tế tùy thiết bị. Bridge cũ cung cấp sẵn các dải cố định.
+• Trong Màu & chữ, Màu hiệu ứng áp dụng cho phổ nhạc. Chọn kiểu có chữ trong danh sách rồi chỉnh Màu chữ riêng. Chọn Theo hiệu ứng để chữ dùng màu của phổ, hoặc chọn Một màu, chuyển ngang, dọc, chéo, tỏa tròn, xoay màu hay cầu vồng. Mỗi kiểu có chữ nhớ màu riêng. Hai tab Màu & chữ và Ảnh nền → Trong hình cùng chỉnh nội dung và màu chữ của hiệu ứng đang chọn. Tia tròn, Hoa nhạc, Quỹ đạo, Vân nước và Mống mắt ban đầu để trống. Anh có thể gõ chữ ngay cả khi chưa chọn ảnh.
+
+• Mỗi dải chuyển màu có 2–16 mốc. Bấm + Mốc hoặc bấm vào khoảng trống trên dải để thêm mốc. Chọn mốc rồi bấm ô màu bên phải hoặc bấm đúp vào mốc để đổi màu. Kéo mốc hoặc nhập vị trí 0–100% rồi nhấn Enter. Khi bảng đủ rộng, có thể nhập mã màu HEX. Bấm Xóa để bỏ mốc đang chọn. Dùng phím mũi tên trái/phải để tinh chỉnh vị trí.
+
+• Bấm + Lưu dải để giữ một bản sao kèm hướng chuyển màu. Các dải đã lưu dùng chung cho hiệu ứng, chữ và hai lớp hạt trong khung này. Bấm mẫu để dùng hoặc dấu × bên cạnh để xóa mẫu. Xóa mẫu vẫn giữ nguyên màu đang dùng.
+• Ảnh nền → Chọn ảnh nền. Hỗ trợ PNG, JPG, WebP và AVIF tối đa 32 MB. Chọn phủ kín, vừa ảnh hoặc kéo giãn và chỉnh độ đậm. Bỏ ảnh để trở về nền trong suốt. Tiện ích lưu bản ảnh đã thu nhỏ trên máy và không đổi hình nền Windows.
+
+4. Hạt bay
+
+Nhấp đúp vào vùng hiệu ứng → Tùy chỉnh → Hạt bay. Chọn Lớp 1 hoặc Lớp 2. Chọn một kiểu hạt để bật lớp đó. Bỏ dấu Bật để ẩn riêng lớp đang chọn. Chấm xanh báo lớp đang bật. Hình nhỏ bên phải cho xem thử kiểu hạt. TrapNation có sẵn Hạt tỏa tròn ở Lớp 1. Đổi ngay lớp này sang Hoa anh đào để thay hạt cũ.
+
+• Trong Hạt bay, chọn lớp cần chỉnh rồi đổi Màu gốc hoặc Theo phổ sang Chuyển màu. Chọn Hướng màu và các mốc riêng cho lớp này. Hạt đổi màu dọc đường bay theo vị trí trong khung. Theo phổ sẽ tự dùng dải màu của hiệu ứng.
+
+• Chọn một trong 14 kiểu gồm Hạt tỏa tròn, Hoa anh đào, Bướm lượn, Tuyết rơi, Lá phong, Lông vũ, Bồ công anh, Đom đóm, Tàn lửa, Sao lấp lánh, Sao băng, Mưa xiên, Bong bóng và Đốm sáng mờ.
+• Mỗi lớp chỉnh riêng tốc độ 0,1×–3×, số hạt 4–160, kích thước 0,4×–2,5× và độ đậm 5–100%. Chọn Màu gốc, Theo phổ hoặc Tự chọn. Phía trước đặt lớp hạt lên trên phổ và chữ.
+• Chuyển động → Tăng tốc theo bass. Hạt tăng tốc dọc đường bay khi trống bass đánh mạnh rồi chậm dần về Tốc độ nền. Xem Tốc độ hiện tại để biết lớp đang chọn phản ứng thế nào. Với AudioWide-2.9.exe, Sys và Mic, tiện ích bắt nhịp ở khoảng 32–155 Hz, độc lập với dải tần hiển thị. Bridge cũ chỉ cung cấp các nhóm tần số nên độ chính xác có thể thấp hơn.
+
+• Tăng tốc đặt mức tăng tối đa từ 10% đến 600%. Với tốc độ nền 1× và mức tăng 350%, tốc độ có thể đạt 4,5×. Khi nâng cấp từ bản 2.4, mức tăng cũ được nhân 3,5 lần, tối đa 600%. Tốc độ nền và chế độ đã chọn được giữ nguyên. Chọn Theo âm lượng để hạt phản ứng với âm lượng chung hoặc Bay đều để giữ tốc độ cố định.
+• Mờ mép từ 0% đến 35% điều chỉnh độ rộng vùng tan dần ở bốn cạnh theo cạnh ngắn của khung. Mặc định 16%. Tăng để hạt biến mất sớm hơn. Đặt 0% để tắt. Chỉ lớp hạt thay đổi, ảnh nền và phổ chính không bị làm mờ.
+• Với Bướm lượn, thử Tăng tốc theo bass, tốc độ nền 0,8×, tăng tốc 350% và mờ mép 16–20% trên nền trong suốt.
+• Cài đặt tự lưu theo từng hiệu ứng. Đặt lại lớp chỉ khôi phục lớp đang chọn. Áp dụng cho cả 40 sao chép cả hai lớp hiện tại và thay thế cài đặt hạt riêng của các hiệu ứng còn lại.
+• Gợi ý với TrapNation — Lớp 1 chọn Hoa anh đào, tốc độ 0,6× và chọn Bay đều. Lớp 2 chọn Sao lấp lánh, tốc độ 1,1×, chọn Tăng tốc theo bass. Để trống Phía trước để hạt không che chữ.
+
+5. Quyền và dữ liệu
+
+AudioWide-2.9.exe dùng WASAPI loopback để phân tích âm thanh từ thiết bị đã chọn khi có yêu cầu. Lựa chọn được lưu tại HKCU\Software\AudioWide, mục OutputId. Không cần chia sẻ màn hình hay mic. Không ghi tệp âm thanh. Chỉ dữ liệu phổ tần được trả qua HTTP tại 127.0.0.1:18765/fft. Cổng này giới hạn trên máy nhưng ứng dụng cục bộ khác cũng có thể gọi. Sau khoảng một giây không nhận yêu cầu, chương trình nhả thiết bị. Chương trình đăng ký tự chạy cho người dùng hiện tại tại HKCU\Software\Microsoft\Windows\CurrentVersion\Run, mục AudioWide, sau khi được xác nhận.
+
+Sys và Mic là các nguồn thủ công tùy chọn. Sys yêu cầu chia sẻ trong WebView và dừng luồng video ngay khi nhận được luồng âm thanh. Thanh chia sẻ do WebView quản lý. Một số ứng dụng phát nội dung được bảo vệ hoặc dùng thiết bị độc quyền có thể không cung cấp âm thanh cho loopback.

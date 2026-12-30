@@ -1,0 +1,16 @@
+**/target/
+**/node_modules/
+**/__pycache__/
+**/.cache/
+*.log
+*.pdb
+*.dmp
+*.exe
+*.zip
+.env
+.env.*
+*.pfx
+*.key
+/AudioWide/config/
+/PecoFence/config/
+/PecoFence/dist/

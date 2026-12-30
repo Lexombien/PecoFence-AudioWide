@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audio Visualizer Wide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage" class="stage">
+    <img id="picture" alt="" hidden><canvas id="viz" class="viz-canvas"></canvas>
+
+    <div id="track-pill" class="m3-pill track-pill hidden" aria-live="polite">
+      <span class="pulse-dot"></span>
+      <span id="track-text" class="track-text"></span>
+    </div>
+
+    <output id="quick-scale" hidden></output>
+    <div id="dock" class="m3-dock" hidden role="toolbar" aria-label="Visualizer controls">
+      <div class="m3-switcher" role="group" aria-label="Style">
+        <button type="button" id="btn-prev" class="m3-icon-btn" title="Previous style">&#8249;</button>
+        <button type="button" id="btn-mode" class="m3-mode-label" title="Next style">Lines</button>
+        <button type="button" id="btn-next" class="m3-icon-btn" title="Next style">&#8250;</button>
+      </div>
+      <div class="column-tools" id="column-tools">
+        <button type="button" class="m3-icon-btn" id="fewer">−</button>
+        <label for="columns" id="column-label">Cột</label>
+        <input type="number" id="columns" min="16" max="256" step="1" value="96" inputmode="numeric">
+        <button type="button" class="m3-icon-btn" id="more">+</button>
+      </div>
+      <button type="button" id="studio-open" class="m3-chip">Tùy chỉnh</button>
+      <button type="button" id="btn-gain" class="m3-chip m3-chip-tonal" title="Sensitivity">Auto</button>
+      <button type="button" id="btn-sys" class="m3-chip m3-chip-tonal" title="Capture system audio">Sys</button>
+      <button type="button" id="btn-mic" class="m3-chip m3-chip-tonal" title="Capture microphone / Stereo Mix">Mic</button>
+      <button type="button" id="status-badge" class="m3-status" title="Audio source status">
+        <span class="status-dot"></span>
+        <span id="status-label">Bridge</span>
+      </button>
+    </div>
+  </div>
+  <section id="studio" hidden>
+    <header id="panel-handle"><span class="grip" aria-hidden="true"></span><strong id="heading">AudioWide</strong><span id="current"></span><button type="button" id="peek"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg></button><button id="fold" type="button" aria-expanded="true">–</button><button id="close" aria-label="Close">×</button></header>
+    <nav id="tabs"></nav>
+    <div id="size-tools" hidden>
+      <label for="effect-scale" data-t="scale"></label>
+      <input type="range" id="effect-scale" min="50" max="200" step="1" value="100">
+      <output id="scale-value" for="effect-scale">100%</output>
+      <button id="reset-scale" type="button" aria-label="Reset size">↺</button>
+    </div>
+    <div id="pages">
+      <div id="gallery"></div>
+      <div id="sound" hidden>
+        <form id="range-form">
+          <div class="fields"><label><span data-t="from"></span><input id="from-hz" type="number" min="1" max="19999" required></label>
+          <label><span data-t="to"></span><input id="to-hz" type="number" min="2" max="20000" required></label>
+          <button class="primary" data-t="apply"></button></div>
+          <div id="bounds"></div>
+        </form>
+        <section id="bar-options" hidden>
+          <div class="line"><strong data-t="bars"></strong><button id="reset-bars" data-t="resetBars"></button></div>
+          <label class="air-scale"><span data-t="barWidth"></span><input id="bar-width" type="range" min="0" max="100" step="1"><output id="bar-width-val" for="bar-width"></output></label>
+          <label class="air-scale"><span data-t="barGap"></span><input id="bar-gap" type="range" min="0" max="100" step="1"><output id="bar-gap-val" for="bar-gap"></output></label>
+          <p id="bar-hint"></p>
+        </section>
+        <section id="response-options">
+          <div class="line"><label><input type="checkbox" id="fast-response"><span data-t="fastResponse"></span></label><label><input type="checkbox" id="smooth-release"><span data-t="smoothRelease"></span></label></div>
+          <label class="air-scale" id="release-row"><span data-t="releaseTime"></span><input id="release-ms" type="range" min="200" max="1200" step="10"><output id="release-val" for="release-ms"></output></label>
+          <p id="response-hint"></p>
+        </section>
+        <section id="sources">
+          <div class="line"><label><input type="checkbox" id="automatic"><span data-t="auto"></span></label><span id="native-status" role="status"></span></div>
+          <div class="source-buttons">
+            <button id="native-open" class="primary"></button>
+            <button id="native-pick" data-t="relink" hidden></button>
+            <button id="sys-pick" data-t="selectSys"></button>
+            <button id="resume-auto" data-t="resume" hidden></button>
+          </div>
+          <p id="source-hint"></p>
+        </section>
+      </div>
+      <div id="look" hidden>
+        <div class="photo-tabs"><button id="style-main" class="chosen">Hiệu ứng &amp; chữ</button><button id="style-track">Tên bài hát</button></div>
+        <div id="look-main">
+        <div id="effect-ink" class="ink"></div>
+        <div class="line"><label for="logo" data-t="text"></label><select id="subject"></select></div>
+        <div id="title-home">
+          <div id="title-controls">
+            <div class="line" id="title-actions"><label id="inset-text-row"><input type="checkbox" id="inset-showText"><span id="inset-text-label"></span></label><button type="button" id="inset-reset" hidden></button></div>
+            <div id="text-ink" class="ink"></div>
+            <textarea rows="3" spellcheck="false" id="logo" maxlength="90"></textarea>
+          </div>
+        </div>
+        <div class="line"><label><input type="checkbox" id="cover"><span data-t="cover"></span></label><button id="reset-label" data-t="original"></button></div>
+        </div>
+        <div id="track-editor" hidden>
+          <div class="track-preview"><div class="m3-pill" id="track-sample"><span class="pulse-dot"></span><span class="track-text" id="track-sample-text"></span></div></div>
+          <div class="line"><label for="track-placement" id="track-place-label"></label><select id="track-placement"></select><button id="track-reset"></button></div>
+          <label class="air-scale" id="track-x-row"><span id="track-x-label"></span><input type="range" min="0" max="100" step="1" id="track-x" aria-labelledby="track-x-label"><output id="track-x-out" for="track-x"></output></label>
+          <label class="air-scale" id="track-y-row"><span id="track-y-label"></span><input type="range" min="0" max="100" step="1" id="track-y" aria-labelledby="track-y-label"><output id="track-y-out" for="track-y"></output></label>
+          <label class="air-scale" id="track-size-row"><span id="track-size-label"></span><input type="range" min="9" max="56" step="1" id="track-size" aria-labelledby="track-size-label"><output id="track-size-out" for="track-size"></output></label>
+          <div id="track-ink" class="ink"></div>
+          <div class="line"><label><input type="checkbox" id="track-back"><span id="track-back-label"></span></label><input type="color" id="track-bg"></div>
+          <label class="air-scale" id="track-alpha-row"><span id="track-alpha-label"></span><input type="range" min="0" max="100" step="1" id="track-alpha" aria-labelledby="track-alpha-label"><output id="track-alpha-out" for="track-alpha"></output></label>
+          <p id="track-hint"></p>
+        </div>
+      </div>
+      <div id="photo" hidden>
+        <div class="photo-tabs"><button id="frame-tab" class="chosen">Cả khung</button><button id="inset-tab">Trong hình</button></div>
+        <div id="frame-editor">
+        <div class="line"><label class="primary file" tabindex="0"><span data-t="choose"></span><input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/avif" hidden></label>
+        <button id="remove" data-t="remove"></button></div>
+        <div class="line"><select id="fit"></select><label for="opacity" data-t="opacity"></label><input type="range" id="opacity" min="0" max="100"></div>
+        <div id="photo-state"></div><p data-t="privacy"></p>
+        </div>
+        <div id="inset-editor" hidden>
+          <div class="line"><select id="inset-type"></select><img id="inset-thumb" alt="" hidden></div>
+          <p id="inset-msg"></p>
+          <div id="inset-picker" hidden>
+            <div class="line">
+              <input type="file" id="inset-file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
+              <button id="inset-select" class="primary"></button><button id="inset-use"></button><button id="inset-remove"></button>
+            </div>
+            <div id="inset-edits" hidden>
+              <label class="air-scale"><span id="lbl-zoom"></span><input type="range" min="100" max="350" step="1" id="inset-zoom" aria-labelledby="lbl-zoom"><output id="inset-value-zoom"></output></label>
+              <label class="air-scale"><span id="lbl-dx"></span><input type="range" min="-100" max="100" step="1" id="inset-dx" aria-labelledby="lbl-dx"><output id="inset-value-dx"></output></label>
+              <label class="air-scale"><span id="lbl-dy"></span><input type="range" min="-100" max="100" step="1" id="inset-dy" aria-labelledby="lbl-dy"><output id="inset-value-dy"></output></label>
+              <label class="air-scale"><span id="lbl-alpha"></span><input type="range" min="0" max="100" step="1" id="inset-alpha" aria-labelledby="lbl-alpha"><output id="inset-value-alpha"></output></label>
+              <label class="inset-bass-switch"><input type="checkbox" id="inset-pulse"><span id="inset-pulse-label"></span></label>
+              <label class="air-scale" id="pulse-amount" hidden><span id="lbl-bounce"></span><input type="range" min="1" max="40" step="1" id="inset-bounce" aria-labelledby="lbl-bounce"><output id="inset-value-bounce" for="inset-bounce"></output></label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="air-panel" hidden>
+        <div class="air-head">
+          <button id="air-slot0"></button><button id="air-slot1"></button>
+          <label><input id="air-on" type="checkbox"><span data-air="on"></span></label>
+        </div>
+        <div class="air-kind">
+          <select id="air-type"></select>
+          <canvas id="air-preview" width="264" height="96" aria-hidden="true"></canvas>
+        </div>
+        <div class="air-motion-row"><label for="air-motion" data-air="motion"></label><select id="air-motion"></select></div>
+        <div id="air-rate" hidden><span id="air-now"></span><span class="air-track"><i id="air-meter"></i></span><output id="air-readout">1.00×</output></div>
+        <div id="air-scales"></div>
+        <div class="air-flags">
+          <label><input id="air-front" type="checkbox"><span data-air="front"></span></label>
+          <select id="air-paint"></select><input type="color" id="air-color" hidden>
+        </div>
+        <div id="air-ink" class="ink" hidden></div>
+        <div class="air-foot">
+          <button id="air-reset" data-air="reset"></button>
+          <button id="air-all" data-air="all"></button>
+        </div>
+        <p data-air="hint"></p>
+      </div>
+    </div>
+    <div id="notice" role="status" hidden></div>
+  </section>
+  <script src="catalog.js" defer></script>
+  <script src="effects.js" defer></script>
+  <script src="colors.js" defer></script>
+  <script src="air.js" defer></script>
+  <script src="panel.js" defer></script>
+  <script src="inset.js" defer></script>
+  <script src="track.js" defer></script>
+  <script src="studio.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[package]
+name = "pecofence-plugin-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The light layer of PecoFence plugins: their main.js in QuickJS, without Windows."
+
+[dependencies]
+rquickjs = "0.14"
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+pecofence-core = { path = "../core" }
+# The boxes of a view's containers (CSS flexbox): the flexbox algorithm only.
+taffy = { version = "=0.16.1", default-features = false, features = ["std", "taffy_tree", "flexbox", "grid", "content_size"] }
+
+[lints]
+workspace = true

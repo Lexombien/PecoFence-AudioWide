@@ -1,0 +1,30 @@
+PECOFENCE 0.5.7  |  TIẾNG VIỆT VÀ ENGLISH  |  WINDOWS X64
+
+Cách dùng
+1. Giải nén toàn bộ nếu đang dùng tệp ZIP. Giữ các tệp trong cùng thư mục.
+2. Nếu đang dùng Stardock Fences, nên tạm tắt ứng dụng đó trước khi thử
+   để tránh hai chương trình cùng điều khiển biểu tượng màn hình nền.
+3. Mở pecofence.exe. Không cần cài đặt và không cần chạy với quyền quản trị.
+4. Nhấp đúp vùng trống trên màn hình nền để ẩn các khung. Nhấp đúp lần nữa
+   để hiện lại. Nhấn Ctrl+Alt+Space để xem nhanh và gõ tên để tìm.
+5. Muốn gom vào một khung, kéo chuột tạo vùng trống, chọn Tạo khung rồi
+   kéo các biểu tượng vào khung đó. Nhấp đúp tiêu đề để thu gọn.
+6. Nhấp phải biểu tượng PecoFence cạnh đồng hồ, chọn Cài đặt → Chung →
+   Ngôn ngữ hiển thị. Chỉ có Tiếng Việt và English. Đổi ngay, không cần mở lại.
+
+Dữ liệu
+• Bản này có tệp .portable nên lưu cài đặt trong thư mục config cạnh ứng dụng.
+• Việc phân nhóm không di chuyển tệp gốc. Lệnh xóa, đổi tên hay chuyển tệp
+  vào thư mục thật sẽ tác động đến tệp trên máy.
+• Để ngừng dùng, chọn Thoát PecoFence ở khay hệ thống. Nếu cần, dùng lệnh
+  Khôi phục biểu tượng bị mất trên màn hình nền trong menu này.
+• Windows và tiện ích bên ngoài có thể dùng ngôn ngữ riêng. Cửa sổ cài đặt
+  cần Microsoft Edge WebView2 Runtime.
+• Trình cập nhật tải phiên bản chính thức từ dự án gốc. Cài bản đó có thể
+  thay thế bản Việt hóa. Hãy giữ lại ZIP này nếu muốn tiếp tục dùng bản Việt.
+
+Nguồn và thay đổi
+Bản tùy chỉnh cục bộ từ DayuanJiang/PecoFence, tag v0.5.7, Apache-2.0.
+https://github.com/DayuanJiang/PecoFence/releases/tag/v0.5.7
+Đã thêm tiếng Việt làm mặc định, giữ tiếng Anh và bỏ các ngôn ngữ giao diện khác.
+Bản tự biên dịch chưa ký số. Xem LICENSE, NOTICE và giấy phép đi kèm.

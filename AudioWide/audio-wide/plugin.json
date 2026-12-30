@@ -1,0 +1,392 @@
+{
+  "id": "audio-wide",
+  "version": "2.9.0",
+  "api": 3,
+  "layer": "web",
+  "name": {
+    "vi": "Phổ nhạc rộng",
+    "en": "Audio Visualizer Wide"
+  },
+  "description": {
+    "vi": "Nhấp đúp vào vùng hiệu ứng để hiện hoặc ẩn thanh điều khiển. 40 hiệu ứng, 14 kiểu hạt.",
+    "en": "Double-click the visualizer to show or hide the toolbar. 40 visualizers and 14 particle styles."
+  },
+  "author": "sxk-sxk · Local edition",
+  "minPecoFence": "0.5.6",
+  "permissions": {
+    "launch": true,
+    "local": {
+      "loopback": [
+        {
+          "port": 18765,
+          "app": "AudioWide / Audio Visualizer Bridge"
+        }
+      ]
+    },
+    "links": [
+      "github.com"
+    ],
+    "media": "read",
+    "screen": true,
+    "microphone": true
+  },
+  "settings": [
+    {
+      "key": "mode",
+      "type": "choice",
+      "label": {
+        "vi": "Kiểu hiển thị",
+        "en": "Visualizer style"
+      },
+      "options": [
+        {
+          "value": "bars",
+          "label": {
+            "vi": "Vạch",
+            "en": "Lines"
+          }
+        },
+        {
+          "value": "lano",
+          "label": {
+            "vi": "Lano",
+            "en": "Lano"
+          }
+        },
+        {
+          "value": "monstercat",
+          "label": {
+            "vi": "Monstercat",
+            "en": "Monstercat"
+          }
+        },
+        {
+          "value": "cube",
+          "label": {
+            "vi": "Khối",
+            "en": "Cube"
+          }
+        },
+        {
+          "value": "wave",
+          "label": {
+            "vi": "Sóng",
+            "en": "Wave"
+          }
+        },
+        {
+          "value": "matrix",
+          "label": {
+            "vi": "Chấm",
+            "en": "Dots"
+          }
+        },
+        {
+          "value": "trapnation",
+          "label": {
+            "vi": "TrapNation",
+            "en": "TrapNation"
+          }
+        },
+        {
+          "value": "frost",
+          "label": {
+            "vi": "Frost",
+            "en": "Frost"
+          }
+        },
+        {
+          "value": "ocean",
+          "label": {
+            "vi": "Ocean",
+            "en": "Ocean"
+          }
+        },
+        {
+          "value": "triad",
+          "label": {
+            "vi": "The Dark Triad",
+            "en": "The Dark Triad"
+          }
+        },
+        {
+          "value": "mirror",
+          "label": {
+            "vi": "Gương đôi",
+            "en": "Mirror"
+          }
+        },
+        {
+          "value": "led",
+          "label": {
+            "vi": "Đèn LED",
+            "en": "LED peaks"
+          }
+        },
+        {
+          "value": "skyline",
+          "label": {
+            "vi": "Thành phố",
+            "en": "Skyline"
+          }
+        },
+        {
+          "value": "braid",
+          "label": {
+            "vi": "Dải xoắn",
+            "en": "Helix"
+          }
+        },
+        {
+          "value": "silk",
+          "label": {
+            "vi": "Lụa bay",
+            "en": "Silk"
+          }
+        },
+        {
+          "value": "ripple",
+          "label": {
+            "vi": "Sóng tầng",
+            "en": "Cascade"
+          }
+        },
+        {
+          "value": "waterfall",
+          "label": {
+            "vi": "Thác phổ",
+            "en": "Spectrogram"
+          }
+        },
+        {
+          "value": "pulse",
+          "label": {
+            "vi": "Nhịp tim",
+            "en": "Pulse"
+          }
+        },
+        {
+          "value": "corona",
+          "label": {
+            "vi": "Tia tròn",
+            "en": "Corona"
+          }
+        },
+        {
+          "value": "petal",
+          "label": {
+            "vi": "Hoa nhạc",
+            "en": "Petals"
+          }
+        },
+        {
+          "value": "orbit",
+          "label": {
+            "vi": "Quỹ đạo",
+            "en": "Orbit"
+          }
+        },
+        {
+          "value": "rings",
+          "label": {
+            "vi": "Vân nước",
+            "en": "Ripples"
+          }
+        },
+        {
+          "value": "vinyl",
+          "label": {
+            "vi": "Đĩa than",
+            "en": "Vinyl"
+          }
+        },
+        {
+          "value": "iris",
+          "label": {
+            "vi": "Mống mắt",
+            "en": "Iris"
+          }
+        },
+        {
+          "value": "hex",
+          "label": {
+            "vi": "Lục giác",
+            "en": "Hexagon"
+          }
+        },
+        {
+          "value": "eclipse",
+          "label": {
+            "vi": "Nhật thực",
+            "en": "Eclipse"
+          }
+        },
+        {
+          "value": "frame",
+          "label": {
+            "vi": "Viền bốn phía",
+            "en": "Frame"
+          }
+        },
+        {
+          "value": "edge",
+          "label": {
+            "vi": "Hào quang viền",
+            "en": "Edge glow"
+          }
+        },
+        {
+          "value": "corners",
+          "label": {
+            "vi": "Bốn góc",
+            "en": "Corners"
+          }
+        },
+        {
+          "value": "sides",
+          "label": {
+            "vi": "Hai bên",
+            "en": "Side bars"
+          }
+        },
+        {
+          "value": "inward",
+          "label": {
+            "vi": "Sóng ôm nền",
+            "en": "Framed waves"
+          }
+        },
+        {
+          "value": "halo",
+          "label": {
+            "vi": "Viền hạt",
+            "en": "Perimeter dots"
+          }
+        },
+        {
+          "value": "stars",
+          "label": {
+            "vi": "Tinh vân",
+            "en": "Star field"
+          }
+        },
+        {
+          "value": "meteor",
+          "label": {
+            "vi": "Mưa sao",
+            "en": "Meteors"
+          }
+        },
+        {
+          "value": "aurora",
+          "label": {
+            "vi": "Cực quang",
+            "en": "Aurora"
+          }
+        },
+        {
+          "value": "grid",
+          "label": {
+            "vi": "Lưới chân trời",
+            "en": "Synth grid"
+          }
+        },
+        {
+          "value": "tunnel",
+          "label": {
+            "vi": "Đường hầm",
+            "en": "Tunnel"
+          }
+        },
+        {
+          "value": "bokeh",
+          "label": {
+            "vi": "Đom đóm",
+            "en": "Fireflies"
+          }
+        },
+        {
+          "value": "bloom",
+          "label": {
+            "vi": "Pháo hoa",
+            "en": "Fireworks"
+          }
+        },
+        {
+          "value": "prism",
+          "label": {
+            "vi": "Lăng kính",
+            "en": "Prism"
+          }
+        }
+      ],
+      "default": "monstercat"
+    },
+    {
+      "key": "sensitivity",
+      "type": "choice",
+      "label": {
+        "vi": "Độ nhạy",
+        "en": "Sensitivity"
+      },
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "vi": "Tự động",
+            "en": "Auto"
+          }
+        },
+        {
+          "value": "low",
+          "label": {
+            "vi": "Nhẹ (×1,0)",
+            "en": "Calm (x1.0)"
+          }
+        },
+        {
+          "value": "medium",
+          "label": {
+            "vi": "Cân bằng (×1,7)",
+            "en": "Balanced (x1.7)"
+          }
+        },
+        {
+          "value": "high",
+          "label": {
+            "vi": "Mạnh (×2,6)",
+            "en": "Boosted (x2.6)"
+          }
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "key": "glow",
+      "type": "switch",
+      "label": {
+        "vi": "Ánh sáng dịu",
+        "en": "Soft glow"
+      },
+      "default": true
+    },
+    {
+      "key": "showTrack",
+      "type": "switch",
+      "label": {
+        "vi": "Hiện tên bài đang phát",
+        "en": "Show playing track pill"
+      },
+      "default": false
+    },
+    {
+      "key": "columns",
+      "type": "number",
+      "label": {
+        "vi": "Số cột (16–256)",
+        "en": "Columns (16–256)"
+      },
+      "default": 96
+    }
+  ]
+}

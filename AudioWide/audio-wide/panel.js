@@ -1,0 +1,76 @@
+/* The panel belongs to the widget's WebView. Keep its handle inside the viewport. */
+window.createPanel = function(root) {
+  "use strict";
+  const handle=root.querySelector("header"), fold=document.getElementById("fold");
+  const peek=document.getElementById("peek");
+  const key="aw_panel_position_22";
+  let pos=null,drag=null,vi=true;
+  try {
+    const p=JSON.parse(localStorage.getItem(key));
+    if(p&&[p.x,p.y].every(v=>Number.isFinite(v)&&v>=0&&v<=1))pos=p;
+  } catch {}
+  function place(){
+    if(root.hidden||!pos)return;
+    const x=5+Math.max(0,innerWidth-root.offsetWidth-10)*pos.x;
+    const y=5+Math.max(0,innerHeight-root.offsetHeight-10)*pos.y;
+    Object.assign(root.style,{left:Math.round(x)+"px",top:Math.round(y)+"px",right:"auto",bottom:"auto",margin:"0"});
+  }
+  function setFold(value){
+    root.classList.toggle("folded",value);
+    fold.textContent=value?"□":"–";
+    fold.title=value?(vi?"Mở rộng":"Expand"):(vi?"Thu gọn":"Collapse");
+    fold.setAttribute("aria-label",fold.title);
+    fold.setAttribute("aria-expanded",String(!value));
+    place();
+  }
+  function lang(isVi){
+    vi=isVi;
+    peek.title=vi?"Giữ để ẩn bảng và xem hiệu ứng":"Hold to preview without controls";
+    peek.setAttribute("aria-label",peek.title);
+    handle.title=vi?"Kéo để di chuyển · Nhấp đúp để đặt lại":"Drag to move · Double-click to reset";
+    setFold(root.classList.contains("folded"));
+  }
+  function finish(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    drag=null;root.classList.remove("moving");
+    if(pos)try{localStorage.setItem(key,JSON.stringify(pos))}catch{}
+  }
+  handle.addEventListener("pointerdown",e=>{
+    if(e.button!==0 || !e.isPrimary || e.target.closest("button"))return;
+    const bounds=root.getBoundingClientRect();
+    drag={id:e.pointerId,x:e.clientX-bounds.left,y:e.clientY-bounds.top};
+    handle.setPointerCapture(e.pointerId);root.classList.add("moving");e.preventDefault();
+  });
+  handle.addEventListener("pointermove",e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const f=(v,space)=>Math.min(1,Math.max(0,(v-5)/Math.max(1,space-10)));
+    pos={x:f(e.clientX-drag.x,innerWidth-root.offsetWidth),y:f(e.clientY-drag.y,innerHeight-root.offsetHeight)};
+    place();
+  });
+  for(const event of ["pointerup","pointercancel","lostpointercapture"])handle.addEventListener(event,finish);
+  handle.addEventListener("dblclick",e=>{
+    if(e.target.closest("button"))return;
+    pos=null;try{localStorage.removeItem(key)}catch{}
+    for(const prop of ["left","top","right","bottom","margin"])root.style.removeProperty(prop);
+  });
+  fold.onclick=()=>setFold(!root.classList.contains("folded"));
+  function reveal(){root.classList.remove("peeking","adjusting")}
+  peek.addEventListener("pointerdown",e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    peek.setPointerCapture(e.pointerId);root.classList.add("peeking");
+  });
+  peek.addEventListener("lostpointercapture",reveal);
+  peek.addEventListener("keydown",e=>{
+    if(e.key===" "||e.key==="Enter"){e.preventDefault();root.classList.add("peeking")}
+  });
+  peek.addEventListener("keyup",reveal);
+  peek.addEventListener("blur",reveal);
+  // Fade only while a range control is being dragged so the effect remains visible.
+  root.addEventListener("pointerdown",e=>{
+    if(e.target.matches('input[type="range"]'))root.classList.add("adjusting");
+  });
+  for(const event of ["pointerup","pointercancel","blur"])window.addEventListener(event,reveal);
+  window.addEventListener("resize",place);
+  new ResizeObserver(place).observe(root);
+  return {lang,place,expand:()=>{reveal();setFold(false)}};
+};

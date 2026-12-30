@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX manifest template for the Microsoft Store build. scripts/make-msix.ps1 replaces the
+  double-underscore tokens. The three identity values must be copied verbatim from
+  Partner Center: Product management > Product identity.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:desktop10="http://schemas.microsoft.com/appx/manifest/desktop/windows10/10"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap5 uap10 desktop desktop4 desktop10 com rescap">
+
+  <Identity
+    Name="__IDENTITY_NAME__"
+    Publisher="__IDENTITY_PUBLISHER__"
+    Version="__VERSION__"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>PecoFence</DisplayName>
+    <PublisherDisplayName>__PUBLISHER_DISPLAY_NAME__</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Group your desktop icons into glass fences on Windows 11.</Description>
+  </Properties>
+
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="zh-CN" />
+    <Resource Language="zh-TW" />
+    <Resource Language="ja" />
+    <Resource Language="ko" />
+    <Resource Language="de" />
+    <Resource Language="fr" />
+    <Resource Language="es" />
+    <Resource Language="pt-BR" />
+    <Resource Language="ru" />
+    <Resource Language="it" />
+    <Resource Language="tr" />
+  </Resources>
+
+  <Dependencies>
+    <!-- Windows 10 2004 (build 19041) and later; Windows 10 22H2 is build 19045. -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Capabilities>
+    <!-- Win32 desktop app: shell hooks, desktop icon management, tray icon. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+
+  <Applications>
+    <Application Id="PecoFence" Executable="pecofence.exe" uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
+      <uap:VisualElements
+        DisplayName="PecoFence"
+        Description="Group your desktop icons into glass fences on Windows 11."
+        BackgroundColor="#4768DE"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile
+          Wide310x150Logo="Assets\Wide310x150Logo.png"
+          Square71x71Logo="Assets\SmallTile.png"
+          Square310x310Logo="Assets\LargeTile.png"
+          ShortName="PecoFence" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Run at logon. Users control this in Settings > Apps > Startup or Task Manager. -->
+        <desktop:Extension Category="windows.startupTask" Executable="pecofence.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="PecoFenceStartup" Enabled="true" DisplayName="PecoFence" />
+        </desktop:Extension>
+        <!-- A name that starts pecofence.exe from outside the package: the sign-in task of the
+             Task Scheduler runs it (crates/core/src/signin_task.rs), earlier than Windows runs
+             the startup task above, which stays as the fallback. The alias in the package's own
+             folder (%LOCALAPPDATA%\Microsoft\WindowsApps\<package family name>) is there
+             whatever is chosen under Settings > Apps > Advanced app settings > App execution
+             aliases. Started through it, PecoFence is this Application, as from the Start menu. -->
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="pecofence.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias>
+            <uap5:ExecutionAlias Alias="pecofence.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
+        <!-- 「新建栅栏」 in the menu of a right-click on the empty desktop (crates/deskmenu). Windows
+             runs the command in a helper process of its own (dllhost.exe). While PecoFence does not
+             run or its setting is off, the command says that it is hidden. Windows 11 22H2 and later
+             know the item type DesktopBackground; older ones leave the entry out. -->
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="PecoFence desktop menu">
+              <com:Class Id="8f6b1d3c-52e4-4a7b-9c0e-7d1a65c2f04b" Path="pecofence_menu.dll" ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop10:ItemType Type="DesktopBackground">
+              <desktop10:Verb Id="NewFence" Clsid="8f6b1d3c-52e4-4a7b-9c0e-7d1a65c2f04b" />
+            </desktop10:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+      </Extensions>
+    </Application>
+    <!-- A second entry of the Start menu, named after the settings window (its title in each
+         language, written by scripts/make-msix.ps1). It starts pecofence.exe with the argument
+         that opens the settings window: in the running PecoFence, or after the start when none
+         runs (crates/core/src/second_start.rs; the package of 0.5.6 had the entry without the
+         argument, because a second start with any argument ended quietly then). It carries the
+         alias of the command line program: Windows takes one windows.appExecutionAlias extension
+         per Application ("must only be declared once"), and the Store refuses an Application
+         that is not shown in the Start menu (AppListEntry none, a "headless app"). -->
+    <Application Id="PecoFenceSettings" Executable="pecofence.exe" uap10:Parameters="--open-settings" uap10:RuntimeBehavior="packagedClassicApp" uap10:TrustLevel="mediumIL">
+      <uap:VisualElements
+        DisplayName="ms-resource:SettingsEntry"
+        Description="Opens the settings of PecoFence."
+        BackgroundColor="#4768DE"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- `pecofence-cli` on PATH for terminals and coding agents; users can turn the alias
+             off under Settings > Apps > Advanced app settings > App execution aliases. -->
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="pecofence-cli.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias>
+            <uap5:ExecutionAlias Alias="pecofence-cli.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>

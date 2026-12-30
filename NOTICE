@@ -1,0 +1,28 @@
+PecoFence
+Copyright 2026 PecoFence contributors
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this
+software except in compliance with the License. You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the
+License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+either express or implied. See the License for the specific language governing permissions
+and limitations under the License.
+
+Third-party components keep their own licenses; see third_party/README.md and the
+THIRD-PARTY-LICENSES.txt file shipped with each release.
+
+PecoFence VI/EN + AudioWide — community distribution by Lexombien
+Modified from DayuanJiang/PecoFence v0.5.7, commit 7301651a6743ce260c88de71e6aef68f2ec4e873.
+Changes include Vietnamese localization, English as the other language, settings,
+language selection, migration, tests and documentation.
+https://github.com/DayuanJiang/PecoFence
+
+AudioWide 2.9.0 is a modified version of Audio Visualizer 1.1.2 by sxk-sxk.
+Upstream snapshot d0755ddd37e3e0dc1df4fce132d58219243c13f7, Apache-2.0.
+https://github.com/DayuanJiang/PecoFence-plugins/tree/d0755ddd37e3e0dc1df4fce132d58219243c13f7/plugins/audio-visualizer
+Changes include new visualizers, spectrum processing, particles, custom text and
+artwork, controls, local preferences and integration with a Rust WASAPI companion.
+The preview uses simulated spectrum data. This is not an official upstream release.
