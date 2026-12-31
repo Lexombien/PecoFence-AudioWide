@@ -14,7 +14,11 @@ const READ_EVERY: std::time::Duration = std::time::Duration::from_secs(1);
 enum Ask {
     Watch(bool),
     /// `playpause`, `next` or `previous`, and where its answer goes.
-    Control(String, Sender<std::result::Result<bool, String>>),
+    Control(
+        String,
+        Option<f64>,
+        Sender<std::result::Result<bool, String>>,
+    ),
 }
 
 #[derive(Default)]
@@ -60,10 +64,15 @@ impl MediaWatch {
     }
 
     /// `pf.media.control`: whether the app playing took it.
-    pub(super) fn control(&self, what: &str, control: isize) -> std::result::Result<bool, String> {
+    pub(super) fn control(
+        &self,
+        what: &str,
+        seconds: Option<f64>,
+        control: isize,
+    ) -> std::result::Result<bool, String> {
         let tx = self.asks(control).ok_or("no media thread")?;
         let (reply, answer) = std::sync::mpsc::channel();
-        tx.send(Ask::Control(what.into(), reply))
+        tx.send(Ask::Control(what.into(), seconds, reply))
             .map_err(|_| "no media thread")?;
         let wait = std::time::Duration::from_secs(5);
         (answer.recv_timeout(wait)).map_err(|_| "the media session did not answer".to_string())?
@@ -123,10 +132,10 @@ fn watch(
         };
         match ask {
             Ok(Ask::Watch(on)) => watching = on,
-            Ok(Ask::Control(what, reply)) => {
+            Ok(Ask::Control(what, seconds, reply)) => {
                 manager(&mut sessions);
                 let took = match &sessions {
-                    Some(s) => s.control(&what).map_err(|e| e.to_string()),
+                    Some(s) => s.control(&what, seconds).map_err(|e| e.to_string()),
                     None => Ok(false),
                 };
                 tracing::info!(

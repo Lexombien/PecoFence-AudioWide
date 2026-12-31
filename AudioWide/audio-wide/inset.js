@@ -4,7 +4,7 @@ window.createInsetPhotos = function(api,notify) {
   const el=id=>document.getElementById(id);
   const supported=id=>Object.hasOwn(window.audioInsetLabels,id);
   const items=window.audioStyles.filter(([id])=>supported(id));
-  const key="aw_inset_22", defaults={zoom:100,dx:0,dy:0,alpha:100,showText:false,pulse:false,bounce:12};
+  const key="aw_inset_22", defaults={zoom:100,dx:0,dy:0,alpha:100,showText:false,pulse:false,bounce:12,motion:"beat"};
   const configs=Object.create(null);
   let saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch{}
   for(const [id] of items){
@@ -12,10 +12,11 @@ window.createInsetPhotos = function(api,notify) {
     if(!s)continue;
     for(const [k,lo,hi] of [["zoom",100,350],["dx",-100,100],["dy",-100,100],["alpha",0,100],["bounce",1,40]])
       if(Number.isFinite(s[k]))o[k]=Math.max(lo,Math.min(hi,s[k]));
+    if(["beat","spectrum","level"].includes(s.motion))o.motion=s.motion;
     o.showText=s.showText===true;o.pulse=s.pulse===true;
   }
   let beat=0;
-  function setBeat(value){beat=value}
+  function setBeat(value){beat=typeof value==="number"?value:value[configs[mode]?.motion||"beat"]}
   let vi=true,mode="",image=null,generation=0,pending=null,dbPromise,inside=false;
   const tr=(a,b)=>vi?a:b;
   function persist(){try{localStorage.setItem(key,JSON.stringify(configs))}catch{notify(tr("Không lưu được vị trí ảnh.","Could not save image position."))}}
@@ -63,6 +64,7 @@ window.createInsetPhotos = function(api,notify) {
     const o=configs[id];
     el("inset-showText").checked=o.showText;
     el("inset-pulse").checked=o.pulse;
+    el("image-motion").value=o.motion;el("image-motion-row").hidden=!o.pulse;
     el("pulse-amount").hidden=!o.pulse;
     for(const k of ["zoom","dx","dy","alpha","bounce"]){
       el("inset-"+k).value=o[k];el("inset-value-"+k).value=o[k]+"%";
@@ -106,7 +108,7 @@ window.createInsetPhotos = function(api,notify) {
   const strings={
     "frame-tab":["Cả khung","Widget"],"inset-tab":["Trong hình","Inside shape"],"inset-select":["Chọn ảnh","Choose image"],
     "inset-use":["Dùng ảnh nền","Use background"],"inset-remove":["Bỏ ảnh","Remove"],"inset-reset":["Căn giữa ảnh","Recenter image"],
-    "inset-pulse-label":["Ảnh nảy theo bass","Pulse image to bass"],"lbl-bounce":["Độ nảy","Pulse depth"],
+    "inset-pulse-label":["Ảnh nảy theo nhạc","Pulse image to music"],"lbl-bounce":["Độ nảy","Pulse depth"],
     "inset-text-label":["Hiện chữ trên ảnh","Show text over image"],
     "inset-msg":["Chọn hiệu ứng hình tròn, tam giác hoặc lục giác để xem và đặt ảnh.","Choose a circular, triangular or hexagonal style to set its image."],
     "lbl-zoom":["Thu phóng","Zoom"],"lbl-dx":["Ngang","Horizontal"],"lbl-dy":["Dọc","Vertical"],"lbl-alpha":["Độ đậm","Opacity"]
@@ -114,6 +116,8 @@ window.createInsetPhotos = function(api,notify) {
   function sync(isVi,id){
     if(vi!==isVi||!mode){
       vi=isVi;for(const [k,v] of Object.entries(strings))el(k).textContent=tr(...v);
+      el("image-motion-label").textContent=tr("Nguồn nhịp ảnh","Image response");
+      el("image-motion").replaceChildren(new Option("Bass","beat"),new Option(tr("Toàn phổ","Full spectrum"),"spectrum"),new Option(tr("Âm lượng","Level"),"level"));
       const tip=tr("Chọn hiệu ứng để đặt ảnh…","Choose an effect…");
       const blank=new Option(tip,"");blank.disabled=true;
       el("inset-type").setAttribute("aria-label",tip);
@@ -135,7 +139,9 @@ window.createInsetPhotos = function(api,notify) {
       catch{notify(tr("Không xóa được ảnh.","Could not remove image."))}
     };
     el("inset-reset").onclick=()=>{Object.assign(configs[mode],{zoom:100,dx:0,dy:0});show();persist()};
+    el("image-motion").onchange=e=>{configs[mode].motion=e.target.value;persist()};
     el("inset-pulse").onchange=e=>{
+      el("image-motion-row").hidden=!e.target.checked;
       configs[mode].pulse=e.target.checked;
       el("pulse-amount").hidden=!e.target.checked;
       persist();

@@ -14,6 +14,7 @@ fn main() {
             "tools/bindgen/store.txt".to_string(),
             "tools/bindgen/capture.txt".to_string(),
             "tools/bindgen/media.txt".to_string(),
+            "tools/bindgen/audio-output.txt".to_string(),
         ],
         v => v,
     };

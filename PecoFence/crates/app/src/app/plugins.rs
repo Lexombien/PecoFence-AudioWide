@@ -1134,13 +1134,57 @@ impl App {
     /// The page's `pluginPictures` (小工具 is shown and lists plugins whose pictures it lacks):
     /// the pictures of the plugins `ids`, in that order, each as a `pluginPicture` message.
     pub(super) fn send_plugin_pictures(&mut self, v: &serde_json::Value) {
-        let (Some(index), Some(host)) = (&self.plugins.index, &self.settings) else {
+        let Some(host) = &self.settings else { return };
+        let ids = v["ids"].as_array().map(Vec::as_slice).unwrap_or_default();
+        // Local artwork must also work offline. Load just the bounded PNG through the
+        // same reparse-point checks as other assets. Never fall back to a store namesake.
+        let local: Vec<_> = ids
+            .iter()
+            .filter_map(|item| {
+                let id = item.as_str()?;
+                let p = self.plugins.installed.get(id).filter(|p| p.local_source)?;
+                Some((
+                    id.to_owned(),
+                    format!("local-{id}-{}", p.manifest.version),
+                    p.dir.clone(),
+                ))
+            })
+            .collect();
+        if !local.is_empty() {
+            self.run_plugin_job(move |done| {
+                for (id, key, dir) in local {
+                    let data =
+                        local_plugin::read_asset(&dir, list::PICTURE)
+                            .ok()
+                            .and_then(|bytes| {
+                                let sha256 = pecofence_platform::http::sha256_hex(&bytes);
+                                let file = list::FileEntry {
+                                    name: list::PICTURE.into(),
+                                    size: bytes.len() as u64,
+                                    sha256,
+                                };
+                                list::picture_refused(&file, &bytes, &file.sha256)
+                                    .is_none()
+                                    .then(|| pecofence_core::page_csp::base64(&bytes))
+                            });
+                    done(Done::Picture(id, key, data));
+                }
+            });
+        }
+        let Some(index) = &self.plugins.index else {
             return;
         };
         let (test, lang) = (test_url(self.instance.is_some()), i18n::language().tag());
-        let ids = v["ids"].as_array().map(Vec::as_slice).unwrap_or_default();
         let wanted: Vec<_> = (ids.iter().filter_map(|id| id.as_str()))
             .filter_map(|id| {
+                if self
+                    .plugins
+                    .installed
+                    .get(id)
+                    .is_some_and(|p| p.local_source)
+                {
+                    return None;
+                }
                 let file = index.offer(id)?.picture(lang)?.clone();
                 let urls = match &test {
                     Some(feed) => vec![list::test_file_url(feed, &index.commit, id, &file.name)],
@@ -2368,7 +2412,7 @@ impl App {
                     "authorBefore": before, "installed": mine.is_some(), "localSource": local,
                     "localPath": self.state.config.plugins.local.get(id).map(|r| &r.path),
                     "state": state, "reason": reason, "page": !local && index.is_some(),
-                    "picture": index.filter(|_| !local).and_then(|i| i.offer(id)?.picture(lang)).map(|f| &f.sha256),
+                    "picture": if local {Some(format!("local-{id}-{}",m.version))} else {index.and_then(|i| i.offer(id)?.picture(lang)).map(|f| f.sha256.clone())},
                     "notes": notes, "removalPrompt": notes.map(|n| self.plugin_removal_prompt(id, local, n)),
                     "settings": settings, "fences": fences, "shown": list::shown_key(m),
                 });

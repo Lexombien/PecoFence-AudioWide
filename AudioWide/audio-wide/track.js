@@ -89,12 +89,14 @@ window.createTrack=function(tell){
   $("track-back").onchange=e=>{s.back=e.target.checked;paint();save()};
   $("track-reset").onclick=()=>{Object.assign(s,defaults,{ink:AWColors.read(null,"track")});edit(s.ink,vi);paint();save()};
   pill.onpointerdown=e=>{
+    if(pill.classList.contains("position-locked"))return;
     if(!visible||!e.isPrimary||e.button!==0)return;
     const box=pill.getBoundingClientRect();
     drag={id:e.pointerId,x:e.clientX-box.left,y:e.clientY-box.top};
     pill.setPointerCapture(e.pointerId);pill.classList.add("moving");e.preventDefault();e.stopPropagation();
   };
   pill.onpointermove=e=>{
+    if(pill.classList.contains("position-locked"))return;
     if(!drag||e.pointerId!==drag.id)return;
     const b=stage.getBoundingClientRect();
     const coord=(v,space,pad,old)=>space>2*pad?Math.round(clamp(100*(v-pad)/(space-2*pad),0,100)):old;

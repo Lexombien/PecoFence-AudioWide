@@ -4907,7 +4907,7 @@
       // Only the areas that wait for it change: the list is not drawn again (a setting may be
       // being typed).
       plPics.set(m.sha256, m.data ? 'data:image/png;base64,' + m.data : null);
-      document.querySelectorAll(`#pluginList .pl-pic[data-picture="${CSS.escape(m.sha256)}"]`).forEach(plPicture);
+      document.querySelectorAll(`:is(#pluginList,#plLocalList) .pl-pic[data-picture="${CSS.escape(m.sha256)}"]`).forEach(plPicture);
     } else if (m.type === 'workspaceSummary') {
       if (!state) return;
       state.itemCount = m.itemCount;

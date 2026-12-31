@@ -1,4 +1,36 @@
-AudioWide 2.9.0 · Tiện ích Phổ nhạc rộng cho PecoFence
+AudioWide 3.4.0 · Tiện ích Phổ nhạc rộng cho PecoFence
+
+Vào Tùy chỉnh → Phát nhạc → Khóa vị trí. Chọn Hiệu ứng, Tên bài hát, Thanh phát hoặc bấm Khóa cả 3. Khóa chỉ ngăn kéo lệch vị trí. Anh vẫn có thể tua, đổi bài và chỉnh âm lượng. Lựa chọn được lưu khi mở lại.
+
+Under Customize → Playback → Position locks, lock the effect, song title and playback bar individually or together. Seeking and volume remain available. Locks persist across restarts.
+
+Hạt bay ngoài khung · AudioWide 3.3
+
+Nhấp đúp vào hiệu ứng → Tùy chỉnh → Hạt bay → Lớp 1 hoặc Lớp 2 → Phạm vi.
+
+• Trong khung giữ hạt trong vùng hiệu ứng như cũ.
+• Chọn một màn hình theo số và độ phân giải để hạt bay trên riêng màn hình đó. Màn hình chính được đánh dấu Chính.
+• Tất cả màn hình cho lớp đang chọn chạy trên mọi màn hình đang kết nối.
+• Có thể đặt mỗi lớp trên màn hình khác nhau. Chọn phạm vi sẽ bật lớp đó. Bỏ dấu Bật để tắt hẳn. Lựa chọn lưu theo từng hiệu ứng. Nút Áp dụng cả 40 sao chép cả hai lớp và ghi đè tùy chỉnh hạt của các hiệu ứng khác.
+• Chỉ hạt được vẽ ngoài khung. Lớp phủ trong suốt cho phép nhấp xuyên. Phổ nhạc, ảnh, tên bài và thanh điều khiển nằm trong khung cũ. Khi màn hình đã chọn bị ngắt kết nối, hạt tạm hiển thị trong khung.
+• Cần pecofence.exe đi kèm AudioWide 3.3. Không cần bật chồng khung hoặc kéo khung ra toàn màn hình.
+
+Điều chỉnh trong AudioWide 3.2
+
+• Giữ chuột trái trên vùng vẽ và kéo để di chuyển hiệu ứng. Nhấp đúp vẫn mở thanh tùy chỉnh.
+• Màu & chữ → Vị trí chữ → Cỡ chữ (25–300%). Chọn Chữ nảy theo nhạc rồi chọn Bass, Toàn phổ hoặc Âm lượng.
+• Ảnh nền → Trong hình → Ảnh nảy theo nhạc. Có thể chọn nguồn nhịp ảnh khác nguồn nhịp chữ. Toàn phổ bắt những thay đổi trong dải tần đã chọn. Âm lượng bám theo độ mạnh của phổ, kể cả khi một âm kéo dài.
+• Phát nhạc → Cỡ thanh (60–180%), Chiều rộng và Độ dày (2–14 px). Kéo đến vị trí cần tua rồi thả. Tua phụ thuộc ứng dụng đang phát. Âm lượng điều chỉnh đầu ra mặc định của Windows. Cần dùng pecofence.exe đi kèm để mở khóa hai chức năng này.
+
+Điều chỉnh trong AudioWide 3.1
+
+Cần nạp lại thư mục audio-wide và chấp nhận quyền điều khiển đa phương tiện để sử dụng thanh phát. Để tua và điều khiển âm lượng, dùng pecofence.exe đi kèm bản 3.1. Bộ chọn loa vẫn là AudioWide-3.0.exe.
+
+• Hạt bay → Chuyển động → Tăng tốc theo toàn phổ. Từng lớp hạt có thể tăng tốc riêng khi phổ thay đổi trong dải tần đang xem, kể cả khi chỉ có âm cao. Kéo Tăng tốc để chỉnh mức phản ứng. Chọn Tăng tốc theo bass để chỉ theo tiếng trầm.
+• Màu & chữ → Hiệu ứng & chữ → Vị trí hiệu ứng. Kéo Ngang, Dọc để di chuyển cả hiệu ứng, kể cả ảnh bên trong và chữ. Vị trí lưu riêng cho từng kiểu. Khi đẩy quá xa, một phần hình có thể ra ngoài khung.
+• Chọn hiệu ứng có chữ. Ngay dưới ô nhập, dùng Vị trí chữ để dịch riêng dòng chữ và bật Chữ nảy theo bass. Độ nảy 1–50% dùng cùng nhịp với ảnh. Nếu đã gắn ảnh, bật Hiện chữ trên ảnh.
+• Phát nhạc → Hiện thanh điều khiển. Kéo tay cầm bên trái hoặc chỉnh Ngang, Dọc, Chiều rộng, màu biểu tượng, màu tiến trình, màu nền và độ đậm của nền. Kéo thanh thời gian rồi thả để tua. Kéo thanh cạnh loa để chỉnh âm lượng.
+• Phát, tạm dừng, bài trước, bài sau và tua gửi lệnh đến phiên phát hiện tại của Windows. Nếu ứng dụng không gửi thời lượng thì không thể tua. Âm lượng và tắt tiếng áp dụng cho đầu ra đa phương tiện mặc định Windows, có thể khác thiết bị đang phân tích.
 
 1. Nạp tiện ích
 
@@ -6,22 +38,24 @@ Trong PecoFence, vào Cài đặt → Công cụ → Nạp tiện ích từ máy
 
 Nhấp đúp chuột trái vào vùng hiệu ứng để hiện thanh điều khiển. Rê chuột hoặc bấm một lần sẽ không hiện thanh. Nhấp đúp lần nữa, nhấn Esc hoặc đưa chuột ra ngoài khung để ẩn. Khi đóng bảng Tùy chỉnh, thanh vẫn ẩn. Nhấp đúp vào vùng hiệu ứng để mở lại.
 
+Kéo góc dưới bên phải của bảng Tùy chỉnh để đổi kích thước. Nhấp đúp thanh tiêu đề để đặt lại. Bảng chọn loa của EXE kéo giãn được và hiện tên thiết bị. Hộp chia sẻ của WebView2 có kích thước riêng.
+
 2. Tự nhận âm thanh khi đăng nhập Windows
 
-Nhấp đúp vào vùng hiệu ứng → Tùy chỉnh → Âm thanh. Chọn AudioWide-2.9.exe trong thư mục Am-thanh-Windows bên cạnh audio-wide. PecoFence lưu liên kết cho khung này. Bấm Mở EXE · Chọn loa rồi chọn loa, tai nghe hoặc Theo thiết bị mặc định của Windows. Bấm Lưu và chạy cùng Windows. Nếu bản cũ đang chạy, lệnh Lưu sẽ chuyển sang bản mới. Giữ nguyên vị trí tệp. Đổi EXE nếu anh chuyển thư mục.
+Nhấp đúp vào vùng hiệu ứng → Tùy chỉnh → Âm thanh. Chọn AudioWide-3.0.exe trong thư mục Am-thanh-Windows bên cạnh audio-wide. PecoFence lưu liên kết cho khung này. Bấm Mở bảng chọn loa rồi chọn loa, tai nghe hoặc Theo thiết bị mặc định của Windows. Bấm Lưu và chạy cùng Windows. Nếu bản cũ đang chạy, lệnh Lưu sẽ chuyển sang bản mới. Giữ nguyên vị trí tệp. Chọn Đổi tệp nếu chuyển thư mục hoặc đang liên kết với bản cũ.
 
-Bật Tự động Windows. Khi đang dùng Sys hoặc Mic, bấm Dùng Windows để về nguồn tự động. Kiểm tra dòng ● AudioWide 2.9. Nên bật Bắt nhịp nhanh nếu hình đi sau nhạc. PecoFence cũng cần chạy khi đăng nhập để khung tự hiện.
+Bật Tự động Windows. Khi đang dùng Hệ thống hoặc Micrô, bấm Dùng Windows để về nguồn tự động. Kiểm tra dòng ● AudioWide 3.0. Nên bật Bắt nhịp nhanh nếu hình đi sau nhạc. PecoFence cũng cần chạy khi đăng nhập để khung tự hiện.
 
-Muốn đổi loa, bấm Mở EXE · Chọn loa rồi lưu lại. Chương trình nhớ mã thiết bị thay vì vị trí trong danh sách. Nếu loa ngắt kết nối, chương trình đợi loa đó hoặc anh có thể chọn lại. Tắt tự chạy trong EXE để dừng hẳn. Bỏ dấu Tự động Windows chỉ ngắt kết nối trong khung hiện tại.
+Muốn đổi loa, bấm Mở bảng chọn loa rồi lưu lại. Chương trình nhớ mã thiết bị thay vì vị trí trong danh sách. Nếu loa ngắt kết nối, chương trình đợi loa đó hoặc anh có thể chọn lại. Tắt tự chạy trong EXE để dừng hẳn. Bỏ dấu Tự động Windows chỉ ngắt kết nối trong khung hiện tại.
 
-Chọn lại Sys mở bảng chia sẻ cho phiên hiện tại, kể cả khi đang dùng Sys. Chọn cửa sổ mong muốn, bật Share with system audio và bấm Share with Audio. Nếu hủy, nguồn cũ vẫn chạy. Các ô Smooth là cửa sổ, không phải số loa. WebView yêu cầu xác nhận khi chia sẻ lại. Để dùng tự động sau khi đăng nhập, chọn đầu phát bằng EXE.
+Chia sẻ âm thanh mở hộp WebView2 cho phiên hiện tại. Window (Cửa sổ) chọn hình một cửa sổ. Entire Screen (Toàn màn hình) chọn hình cả màn hình, có thể gồm các cửa sổ khác. Đây không phải danh sách loa. Bật Share with system audio (Chia sẻ âm thanh hệ thống) rồi chọn Share (Chia sẻ). Âm thanh có thể gồm nhiều ứng dụng. AudioWide dừng luồng hình ngay khi nhận được luồng. Hủy sẽ giữ nguồn cũ. Để chỉ lấy âm thanh, dùng Mở bảng chọn loa.
 
 3. Hiệu ứng, âm thanh và ảnh
 
 Tùy chỉnh → Âm thanh → Hình dáng cột. Mục này hiện khi chọn Vạch, Lano, Monstercat, Khối, Chấm, Gương đôi, Đèn LED, Thành phố, Tia tròn, Mống mắt, Viền bốn phía, Hai bên hoặc Viền hạt.
 
 • Độ rộng cột tính theo phần chiều ngang dành cho mỗi cột. Kéo hết về trái để dùng độ rộng gốc. Chọn 100% để các cột lấp đầy chiều ngang. Khoảng cách 100% giữ dãy trải đều, 0% kéo các cột sát nhau về giữa. Với các vòng tròn, giảm khoảng cách sẽ làm tia dày hơn để giữ kín vòng. Đặt lại cột chỉ khôi phục kiểu đang chọn. Để thử, chọn Monstercat, độ rộng 78% và khoảng cách 45%.
-• Bắt nhịp nhanh mặc định bật. Tiện ích dùng cửa sổ phân tích ngắn hơn cho tiếng trống và cập nhật phổ thường xuyên hơn khi dùng AudioWide-2.9.exe. Đổi lại, các tần số trầm gần nhau có thể cùng lên một lúc. Tắt tùy chọn này để xem kỹ dải thấp hoặc giảm số lần lấy dữ liệu. Bridge cũ chỉ cung cấp các nhóm tần số cố định.
+• Bắt nhịp nhanh mặc định bật. Tiện ích dùng cửa sổ phân tích ngắn hơn cho tiếng trống và cập nhật phổ thường xuyên hơn khi dùng AudioWide-3.0.exe. Đổi lại, các tần số trầm gần nhau có thể cùng lên một lúc. Tắt tùy chọn này để xem kỹ dải thấp hoặc giảm số lần lấy dữ liệu. Bridge cũ chỉ cung cấp các nhóm tần số cố định.
 • Hạ mượt mặc định bật ở 420 ms. Thanh Thời gian hạ (200–1200 ms) đặt thời gian để cột giảm còn khoảng 10% chiều cao khi âm thanh ngừng. Kéo lên 550–700 ms để hạ chậm hơn. Thanh này chỉ tác động lúc hạ. Tắt cả Hạ mượt và Bắt nhịp nhanh để dùng phản hồi như bản 2.7. Hai tùy chọn này áp dụng chung cho cả khung.
 
 Bấm tên hiệu ứng rồi kéo Cỡ hiệu ứng (50–200%). Thanh này cũng nằm trong Tùy chỉnh → Màu & chữ. Có thể đặt chuột lên tên hiệu ứng và cuộn từng 5%. Bấm ↺ để về 100%. Kích thước được lưu riêng cho từng kiểu.
@@ -55,7 +89,7 @@ Nhấp đúp vào vùng hiệu ứng → Tùy chỉnh → Hạt bay. Chọn Lớ
 
 • Chọn một trong 14 kiểu gồm Hạt tỏa tròn, Hoa anh đào, Bướm lượn, Tuyết rơi, Lá phong, Lông vũ, Bồ công anh, Đom đóm, Tàn lửa, Sao lấp lánh, Sao băng, Mưa xiên, Bong bóng và Đốm sáng mờ.
 • Mỗi lớp chỉnh riêng tốc độ 0,1×–3×, số hạt 4–160, kích thước 0,4×–2,5× và độ đậm 5–100%. Chọn Màu gốc, Theo phổ hoặc Tự chọn. Phía trước đặt lớp hạt lên trên phổ và chữ.
-• Chuyển động → Tăng tốc theo bass. Hạt tăng tốc dọc đường bay khi trống bass đánh mạnh rồi chậm dần về Tốc độ nền. Xem Tốc độ hiện tại để biết lớp đang chọn phản ứng thế nào. Với AudioWide-2.9.exe, Sys và Mic, tiện ích bắt nhịp ở khoảng 32–155 Hz, độc lập với dải tần hiển thị. Bridge cũ chỉ cung cấp các nhóm tần số nên độ chính xác có thể thấp hơn.
+• Chuyển động → Tăng tốc theo bass. Hạt tăng tốc dọc đường bay khi trống bass đánh mạnh rồi chậm dần về Tốc độ nền. Xem Tốc độ hiện tại để biết lớp đang chọn phản ứng thế nào. Với AudioWide-3.0.exe, Hệ thống và Micrô, tiện ích bắt nhịp ở khoảng 32–155 Hz, độc lập với dải tần hiển thị. Bridge cũ chỉ cung cấp các nhóm tần số nên độ chính xác có thể thấp hơn.
 
 • Tăng tốc đặt mức tăng tối đa từ 10% đến 600%. Với tốc độ nền 1× và mức tăng 350%, tốc độ có thể đạt 4,5×. Khi nâng cấp từ bản 2.4, mức tăng cũ được nhân 3,5 lần, tối đa 600%. Tốc độ nền và chế độ đã chọn được giữ nguyên. Chọn Theo âm lượng để hạt phản ứng với âm lượng chung hoặc Bay đều để giữ tốc độ cố định.
 • Mờ mép từ 0% đến 35% điều chỉnh độ rộng vùng tan dần ở bốn cạnh theo cạnh ngắn của khung. Mặc định 16%. Tăng để hạt biến mất sớm hơn. Đặt 0% để tắt. Chỉ lớp hạt thay đổi, ảnh nền và phổ chính không bị làm mờ.
@@ -65,6 +99,6 @@ Nhấp đúp vào vùng hiệu ứng → Tùy chỉnh → Hạt bay. Chọn Lớ
 
 5. Quyền và dữ liệu
 
-AudioWide-2.9.exe dùng WASAPI loopback để phân tích âm thanh từ thiết bị đã chọn khi có yêu cầu. Lựa chọn được lưu tại HKCU\Software\AudioWide, mục OutputId. Không cần chia sẻ màn hình hay mic. Không ghi tệp âm thanh. Chỉ dữ liệu phổ tần được trả qua HTTP tại 127.0.0.1:18765/fft. Cổng này giới hạn trên máy nhưng ứng dụng cục bộ khác cũng có thể gọi. Sau khoảng một giây không nhận yêu cầu, chương trình nhả thiết bị. Chương trình đăng ký tự chạy cho người dùng hiện tại tại HKCU\Software\Microsoft\Windows\CurrentVersion\Run, mục AudioWide, sau khi được xác nhận.
+AudioWide-3.0.exe dùng WASAPI loopback để phân tích âm thanh từ thiết bị đã chọn khi có yêu cầu. Lựa chọn được lưu tại HKCU\Software\AudioWide, mục OutputId. Không cần chia sẻ màn hình hay mic. Không ghi tệp âm thanh. Dữ liệu phổ tần, trạng thái và tên thiết bị được trả qua HTTP tại 127.0.0.1:18765/fft. Cổng này giới hạn trên máy nhưng ứng dụng cục bộ khác cũng có thể gọi. Sau khoảng một giây không nhận yêu cầu, chương trình nhả thiết bị. Chương trình đăng ký tự chạy cho người dùng hiện tại tại HKCU\Software\Microsoft\Windows\CurrentVersion\Run, mục AudioWide, sau khi được xác nhận.
 
-Sys và Mic là các nguồn thủ công tùy chọn. Sys yêu cầu chia sẻ trong WebView và dừng luồng video ngay khi nhận được luồng âm thanh. Thanh chia sẻ do WebView quản lý. Một số ứng dụng phát nội dung được bảo vệ hoặc dùng thiết bị độc quyền có thể không cung cấp âm thanh cho loopback.
+Hệ thống và Micrô là các nguồn thủ công tùy chọn. Hệ thống yêu cầu chia sẻ trong WebView và dừng luồng video ngay khi nhận được luồng âm thanh. Thanh chia sẻ do WebView quản lý. Một số ứng dụng phát nội dung được bảo vệ hoặc dùng thiết bị độc quyền có thể không cung cấp âm thanh cho loopback.

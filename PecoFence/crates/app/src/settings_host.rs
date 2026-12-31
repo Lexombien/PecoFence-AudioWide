@@ -283,7 +283,13 @@ impl WebEnvironment {
         // browser waits for Edge's lists of trackers while it makes a plugin's profile, on its
         // main thread; in 24 of 190 starts (WebView2 158) nothing read them, and it gave no
         // answer for the 5 s that wait may take (`hangwatch::watch_browser`).
+        // Browser-owned dialogs share the locale of the app at environment creation.
+        let locale = match pecofence_core::i18n::language() {
+            pecofence_core::i18n::Language::Vietnamese => "vi-VN",
+            pecofence_core::i18n::Language::English => "en-US",
+        };
         let options = EnvironmentOptions::new()
+            .language(locale)
             .user_data_folder(user_data.to_string_lossy().to_string())
             .additional_browser_arguments(args)
             .without_tracking_prevention()

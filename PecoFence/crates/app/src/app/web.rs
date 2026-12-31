@@ -339,6 +339,22 @@ impl App {
         };
         let fence = web.fence;
         let plugin = web.plugin.id.clone();
+        if call == "particles.screens" {
+            let result = match (&self.web_env, plugin.as_str()) {
+                (Some(env), "audio-wide") if web.is_particle_owner() => {
+                    web.particle_screens(&env.env, &self.ctx.stack, &args[0])
+                }
+                _ => Err("Desktop particle output unavailable".into()),
+            };
+            web.reply(&id, result);
+            return;
+        }
+        if call == "particles.frame" {
+            if plugin == "audio-wide" && web.is_particle_owner() {
+                web.particle_frame(&args[0]);
+            }
+            return;
+        }
         if call == "methods.ready" {
             web.methods_ready.set(true);
             return;

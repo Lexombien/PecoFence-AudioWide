@@ -5,7 +5,7 @@ window.createStudio = function(api) {
   const el = id => document.getElementById(id);
   const dock=el("dock"),stage=el("stage");
   const root = el("studio"), settings = "aw_studio_v2", imageKey = "aw_bg_v2";
-  const track=window.createTrack(tell);
+  const track=window.createTrack(tell),controls=window.createControls();
   const panel=window.createPanel(root), photos=window.createInsetPhotos(api,tell);
   const labels=window.audioInsetLabels;
   const cfg = {lo:1,hi:15000,automatic:true,paint:"solid",tone1:"#ffffff",tone2:"#b38aff",tone3:"#ff729d",
@@ -62,7 +62,12 @@ window.createStudio = function(api) {
     fastResponse:["Bắt nhịp nhanh","Fast response"],smoothRelease:["Hạ mượt","Smooth fall"],
     releaseTime:["Thời gian hạ","Fall time"],
     from:["Từ (Hz)","From (Hz)"],to:["Đến (Hz)","To (Hz)"],apply:["Áp dụng","Apply"],
-    auto:["Tự động Windows","Windows auto"],relink:["Đổi EXE","Relink EXE"],selectSys:["Chọn lại Sys","Choose Sys"],resume:["Dùng Windows","Use Windows"],
+    auto:["Tự động Windows","Windows auto"],relink:["Đổi tệp","Relink EXE"],selectSys:["Chia sẻ âm thanh","Choose Sys"],resume:["Dùng Windows","Use Windows"],
+    sourceLabel:["Nguồn âm thanh","Audio source"],
+    shareHelp:["Cửa sổ và toàn bộ màn hình khác nhau thế nào?","Window or entire screen?"],
+    shareWindow:["Cửa sổ · Chọn một cửa sổ để chia sẻ phần hình. Hai ô cùng tên có thể là hai cửa sổ khác nhau của một ứng dụng.","Window · Share the image of one window. An app may have more than one window."],
+    shareScreen:["Toàn bộ màn hình · Chọn một màn hình để chia sẻ cả phần hình trên đó. Không cần chọn mục này nếu đã dùng chương trình nhận tiếng loa.","Entire screen · Share one display. This is unnecessary when using the Windows output helper."],
+    shareAudio:["Bật Chia sẻ âm thanh hệ thống rồi bấm Chia sẻ. AudioWide dừng phần hình ngay khi nhận luồng. Âm thanh hệ thống có thể gồm nhiều ứng dụng đang phát.","Enable Share with system audio and click Share. AudioWide stops video immediately. System audio may include other apps."],
     text:["Chữ trong hiệu ứng","Effect text"],cover:["Bìa TrapNation (Bridge cũ)","TrapNation art (legacy Bridge)"],original:["Chữ gốc","Reset text"],
     choose:["Chọn ảnh nền","Choose image"],remove:["Bỏ ảnh","Remove"],opacity:["Độ đậm","Opacity"],
     privacy:["Ảnh chỉ lưu trên máy, trong khung tiện ích. Chọn nhóm Viền để hiệu ứng ôm bốn cạnh ảnh.","Images stay on this PC inside the widget. Try Frames for effects around the picture."]
@@ -79,7 +84,7 @@ window.createStudio = function(api) {
   function updateText(){
     const id=el("subject").value;
     el("logo").value=cfg.labels[id]||"";
-    textEditor(cfg.inks[id],vi);
+    textEditor(cfg.inks[id],vi);controls.subject(id);
   }
   function localize(){
     language=vi;panel.lang(vi);
@@ -92,7 +97,7 @@ window.createStudio = function(api) {
     el("close").setAttribute("aria-label",el("close").title);
     for(const node of root.querySelectorAll("[data-t]"))node.textContent=t(...texts[node.dataset.t]);
     el("tabs").replaceChildren();
-    [t("Hiệu ứng","Effects"),t("Âm thanh","Audio"),t("Màu & chữ","Style"),t("Ảnh nền","Image"),t("Hạt bay","Particles")].forEach((name,i)=>{
+    [t("Hiệu ứng","Effects"),t("Âm thanh","Audio"),t("Màu & chữ","Style"),t("Ảnh nền","Image"),t("Hạt bay","Particles"),t("Phát nhạc","Player")].forEach((name,i)=>{
       const b=document.createElement("button");b.textContent=name;b.onclick=()=>open(i);el("tabs").append(b);
     });
     effectEditor(cfg,vi);
@@ -145,9 +150,11 @@ window.createStudio = function(api) {
     const step=width+gap;
     return {width,step,offset:(pitch-step)*(count-1)/2};
   }
+  let sourceDevice="";
+  function device(label){sourceDevice=label}
   function sync(isVi,id,src){
     vi=isVi;const changed=mode!==id;mode=id;source=src;
-    air.sync(vi,id);photos.sync(vi,id);
+    air.sync(vi,id);photos.sync(vi,id);controls.sync(vi,id);
     const translated=language!==vi;
     if(translated)localize();
     if(changed||translated){syncResponse();syncScale();el("quick-scale").hidden=true}
@@ -156,8 +163,8 @@ window.createStudio = function(api) {
       const item=styles.find(v=>v[0]===mode);el("current").textContent=item?t(item[1],item[2]):"";
       for(const b of root.querySelectorAll("[data-mode]")) b.classList.toggle("chosen",b.dataset.mode===mode);
     }
-    el("native-status").textContent=({windows:"● AudioWide",windows29:"● AudioWide 2.9",legacy:t("Bridge cũ · dải cố định","Legacy · fixed bands"),error:t("Kiểm tra loa đã chọn","Check output"),
-      sys:"Sys",mic:"Mic",off:t("Đã tắt","Off"),offline:t("Chờ AudioWide","Waiting for AudioWide")})[source];
+    el("native-status").textContent=({windows:"● AudioWide",windows29:"● AudioWide 2.9",windows30:"● AudioWide 3.0",legacy:t("Bridge cũ · dải cố định","Legacy · fixed bands"),error:t("Kiểm tra loa đã chọn","Check output"),
+      sys:t("Hệ thống","System"),mic:t("Micrô","Microphone"),off:t("Đã tắt","Off"),offline:t("Chờ AudioWide","Waiting for AudioWide")})[source];
     syncSources();
     el("bounds").textContent=cfg.lo+" – "+cfg.hi+" Hz  ·  "+t("Giới hạn 1 – 20.000 Hz","Limits 1 – 20,000 Hz");
   }
@@ -165,16 +172,21 @@ window.createStudio = function(api) {
   const linkKey="aw_helper_link_29";
   let linked="",launchBusy=false,linkSerial=0;
   function validHelper(item){
-    return typeof item?.id==="string" && !!item.id && /^AudioWide-2\.9(?:\.exe)?$/i.test(item.name);
+    return typeof item?.id==="string" && !!item.id && /^AudioWide-(?:2\.9|3\.0)(?:\.exe)?$/i.test(item.name);
   }
   function syncSources(){
-    el("native-open").textContent=linked?t("Mở EXE · Chọn loa","Open EXE · Output"):t("Chọn AudioWide-2.9.exe","Link AudioWide-2.9.exe");
+    const fallback=source==="sys"?t("Âm thanh hệ thống","System audio"):source==="mic"?t("Micrô","Microphone"):
+      source==="windows"||source==="windows29"?t("Dùng AudioWide 3.0 để hiện tên loa","Use AudioWide 3.0 for the output name"):
+      source==="windows30"?t("Đầu phát Windows","Windows output"):source==="legacy"?t("Bộ kết nối cũ","Legacy bridge"):source==="error"?t("Thiết bị không khả dụng","Device unavailable"):t("Chưa có nguồn","No source");
+    const generic=/^(system audio|system|default|audio|microphone|screen capture|loopback)$/i.test(sourceDevice);
+    el("source-device").textContent=(sourceDevice&&!generic)?sourceDevice:fallback;
+    el("native-open").textContent=linked?t("Mở bảng chọn loa","Open output picker"):t("Chọn AudioWide-3.0.exe","Link AudioWide-3.0.exe");
     el("native-pick").hidden=!linked;
     el("resume-auto").hidden=source!=="sys"&&source!=="mic";
     el("native-open").disabled=el("native-pick").disabled=launchBusy;
     el("source-hint").textContent=linked?
-      t("EXE lưu loa hoặc tai nghe cho lần đăng nhập sau. Sys mở bảng chia sẻ và chỉ dùng cho phiên này.","The EXE remembers your output at sign-in. Sys opens the sharing picker for this session only."):
-      t("Chọn tệp trong thư mục Am-thanh-Windows một lần, sau đó bấm Mở EXE. Sys cần xác nhận mỗi phiên.","Link the file in Am-thanh-Windows once, then click Open EXE. Sys needs permission each session.");
+      t("Chọn loa để dùng tự động khi đăng nhập. Chia sẻ âm thanh chỉ có hiệu lực trong phiên này.","The EXE remembers your output at sign-in. Sys opens the sharing picker for this session only."):
+      t("Liên kết tệp trong thư mục Am-thanh-Windows một lần, rồi bấm Mở bảng chọn loa.","Link the file in Am-thanh-Windows once, then click Open EXE. Sys needs permission each session.");
   }
   async function restoreLink(){
     const serial=linkSerial;
@@ -199,10 +211,10 @@ window.createStudio = function(api) {
       if(pick){
         const item=await launcher.pick("program");
         if(!item)return;
-        if(!validHelper(item))return tell(t("Hãy chọn đúng AudioWide-2.9.exe trong Am-thanh-Windows.","Select AudioWide-2.9.exe in Am-thanh-Windows."));
+        if(!validHelper(item))return tell(t("Hãy chọn đúng AudioWide-3.0.exe trong Am-thanh-Windows.","Select AudioWide-3.0.exe in Am-thanh-Windows."));
         linked=item.id;
         try{localStorage.setItem(linkKey,linked)}catch{}
-        tell(t("Đã liên kết. Bấm Mở EXE để chọn thiết bị.","Linked. Click Open EXE to choose the output."));
+        tell(t("Đã liên kết. Bấm Mở bảng chọn loa để chọn thiết bị.","Linked. Click Open EXE to choose the output."));
       }else{
         await launcher.open(linked);
         if(source!=="sys"&&source!=="mic"&&!cfg.automatic)useWindows();
@@ -246,11 +258,11 @@ window.createStudio = function(api) {
   }
   // Draw after the spectrum tint and inset image. The gradient spans the ink
   // bounds of the entire label, even when it contains just two letters.
-  function finishTitle(c,phase){
+  function finishTitle(c,phase,beat=0){
     if(!pendingTitle)return;
     const {id,x,y,w,h,size}=pendingTitle;pendingTitle=null;
     const lines=cfg.labels[id].trim().split(/\r?\n/).slice(0,3);if(!lines[0])return;
-    c.save();c.font='900 100px "Segoe UI",sans-serif';
+    c.save();controls.transformTitle(c,id,x,y,w,h,beat);c.font='900 100px "Segoe UI",sans-serif';
     const fit=Math.min(size,h/(1.06*lines.length),w*100/Math.max(1,...lines.map(s=>c.measureText(s).width)));
     c.font='900 '+fit+'px "Segoe UI",sans-serif';c.textAlign="center";c.textBaseline="middle";
     const gap=fit*1.06,top=y-(lines.length-1)*gap/2;
@@ -346,7 +358,7 @@ window.createStudio = function(api) {
       if(!(lo>=1&&hi<=20000&&lo<hi))return tell(t("Tần số đầu phải nhỏ hơn tần số cuối.","Minimum must be below maximum."));
       cfg.lo=lo;cfg.hi=hi;save();sync(vi,mode,source);
       tell(t("Đã áp dụng ","Applied ")+lo+" – "+hi+" Hz");api.changeRange();
-      if(source==="legacy")tell(t("Bridge cũ có dải cố định. Dùng AudioWide, Sys hoặc Mic.","Use AudioWide, Sys or Mic for adjustable limits."));
+      if(source==="legacy")tell(t("Bridge cũ có dải cố định. Dùng AudioWide, Hệ thống hoặc Micrô.","Use AudioWide, Sys or Mic for adjustable limits."));
     };
     el("automatic").checked=cfg.automatic;el("automatic").onchange=e=>{cfg.automatic=e.target.checked;save();api.changeAuto(cfg.automatic)};
     effectEditor=colors.editor(el("effect-ink"),"effect",save,tell);
@@ -376,5 +388,5 @@ window.createStudio = function(api) {
     try{photoUrl=localStorage.getItem(imageKey)||"";if(photoUrl)el("picture").src=photoUrl}catch{}
     photoState();
   }
-  return {config:cfg,air,photos,track,barLayout,effectScale,init,sync,open,hideDock,brush,tint,title,finishTitle,warnRate,tell};
+  return {config:cfg,air,photos,device,track,controls,barLayout,effectScale,init,sync,open,hideDock,brush,tint,title,finishTitle,warnRate,tell};
 };

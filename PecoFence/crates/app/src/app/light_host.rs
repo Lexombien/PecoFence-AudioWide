@@ -1402,8 +1402,31 @@ impl pecofence_plugin_host::Host for AppHost {
                 tracing::info!(%fence, ok = opened.is_ok(), ms = began.elapsed().as_millis() as u64, "plugin opened a page or Task Manager");
                 opened.map(|_| Value::Null).map_err(|e| e.to_string())
             }
+            "media.current" | "media.control"
+                if (name == "media.current" && arg(0) == "output")
+                    || (name == "media.control"
+                        && matches!(arg(0).as_str(), "volume" | "mute")) =>
+            {
+                let m = self.manifest(fence).ok_or("the plugin does not run")?;
+                if m.id != "audio-wide" || !m.permissions.media.controls() {
+                    return Err("output controls are unavailable".into());
+                }
+                let key = arg(0);
+                let change = if name == "media.control" {
+                    Some((key.as_str(), args[1].as_f64().ok_or("missing volume")?))
+                } else {
+                    None
+                };
+                let (volume, muted) =
+                    pecofence_platform::media::master_output(change).map_err(|e| e.to_string())?;
+                Ok(json!({"volume":volume,"muted":muted}))
+            }
             "media.current" => self.media_current(fence),
-            "media.control" => Ok(json!(self.media.control(&arg(0), self.control)?)),
+            "media.control" => Ok(json!(self.media.control(
+                &arg(0),
+                args[1].as_f64(),
+                self.control
+            )?)),
             "apps.running" => {
                 let m = self.manifest(fence).ok_or("the plugin does not run")?;
                 let running = self.programs(false).0;

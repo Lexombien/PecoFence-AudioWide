@@ -26,7 +26,7 @@ fn ask(text: &str, flags: MESSAGEBOX_STYLE) -> bool {
         MessageBoxW(
             None,
             &HSTRING::from(text),
-            w!("AudioWide 2.9 · PecoFence"),
+            w!("AudioWide 3.0 · PecoFence"),
             flags,
         ) == IDYES
     }
@@ -131,7 +131,7 @@ impl Spectrum {
         self.mid.analyse(&self.ring, self.head);
         self.high.analyse(&self.ring, self.head);
         format!(
-            r#"{{"aw":2,"rev":29,"sr":{},"fft":{},"low":{:?},"mid":{:?},"v":{:?}}}"#,
+            r#"{{"aw":2,"rev":30,"sr":{},"fft":{},"low":{:?},"mid":{:?},"v":{:?}}}"#,
             self.rate,
             self.high.buf.len(),
             self.low.bins,
@@ -140,7 +140,17 @@ impl Spectrum {
         )
     }
 }
+// Only the friendly output label is exposed. Never serialize a Windows endpoint ID.
+fn json_label(name: &str) -> String {
+    name.chars()
+        .take(180)
+        .collect::<String>()
+        .encode_utf16()
+        .map(|c| format!("\\u{c:04x}"))
+        .collect()
+}
 struct Capture {
+    output_label: String,
     client: IAudioClient,
     reader: IAudioCaptureClient,
     id: String,
@@ -195,6 +205,7 @@ impl Capture {
             reader,
             id,
             preference,
+            output_label: json_label(&output::label(&device).unwrap_or_default()),
             channels,
             spectrum,
             last: Instant::now(),
@@ -238,7 +249,7 @@ impl Capture {
                 self.spectrum.high.magnitudes.fill(0.);
             }
             self.spectrum.updated = None;
-            return Ok(r#"{"aw":2,"rev":29,"idle":true}"#.into());
+            return Ok(r#"{"aw":2,"rev":30,"idle":true}"#.into());
         }
         Ok(self.spectrum.json())
     }
@@ -323,10 +334,18 @@ fn serve() -> std::io::Result<()> {
                     capture = unsafe { Capture::open().ok() }
                 }
                 let json = match capture.as_mut().and_then(|c| unsafe { c.poll().ok() }) {
-                    Some(s) => s,
+                    Some(mut s) => {
+                        if let Some(c) = capture.as_ref() {
+                            s.pop();
+                            s.push_str(",\"output\":\"");
+                            s.push_str(&c.output_label);
+                            s.push_str("\"}");
+                        }
+                        s
+                    }
                     None => {
                         capture = None;
-                        r#"{"aw":2,"rev":29,"error":true}"#.into()
+                        r#"{"aw":2,"rev":30,"error":true}"#.into()
                     }
                 };
                 let _=write!(stream,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{}",json.len(),json);
@@ -356,6 +375,10 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn friendly_name_is_safe_json() {
+        assert_eq!(json_label("X\"\n").len() % 6, 0);
+    }
     #[test]
     fn frequencies() {
         for rate in [44100, 48000, 96000] {

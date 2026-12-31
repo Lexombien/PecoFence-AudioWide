@@ -730,9 +730,14 @@ async function runTests() {
     frame.contentWindow.testHost({ type: 'localPluginPreview', plugin: { ...current().plugins.list[2], token: 'preview', sourcePath: 'team-todos' } });
     assert(!back.hidden && !doc.querySelector('.pl-dialog').classList.contains('pl-tall'), 'A question that fits kept the layout of a high one');
     doc.getElementById('plCancel').click();
+    const tile = doc.createElement('canvas');
+    tile.width = 560;
+    tile.height = 350;
+    frame.contentWindow.testPictures = { 'local-office-clock-3.0.0': tile.toDataURL().split(',')[1] };
     const catalog = current().plugins.list;
     current().plugins.list = [...catalog, ...['team-todos', 'office-clock'].map(id => ({
       ...catalog[2], id, name: id, installed: true, state: 'add', page: false, localSource: true,
+      picture: id === 'office-clock' ? 'local-office-clock-3.0.0' : null,
       removalPrompt: '从 PecoFence 移除“' + id + '”？它的栅栏和保存的数据会被删除，源文件夹会保留。',
     }))];
     frame.contentWindow.testRefresh();
@@ -741,6 +746,10 @@ async function runTests() {
     assert((storeGrid.compareDocumentPosition(localGrid) & 4) &&
       [...localGrid.querySelectorAll('.pl-row')].map(e => e.dataset.plugin).join() === 'office-clock,team-todos' &&
       storeGrid.querySelectorAll('.pl-row').length === catalog.length, 'The local cards stand in a grid of their own under the store cards');
+    await settle();
+    const preview = localGrid.querySelector('[data-plugin="office-clock"] .pl-pic img');
+    assert(preview && preview.naturalWidth === 560 && preview.naturalHeight === 350, 'Local preview did not replace its placeholder');
+    assert(localGrid.querySelector('[data-plugin="team-todos"] .pl-pic .ic'), 'Local cards without artwork need a fallback');
     localGrid.querySelector('[data-plugin="team-todos"]').click();
     assert(localGrid.querySelector('.pl-detail[data-plugin="team-todos"]') && !storeGrid.querySelector('[data-plugin="team-todos"]'), 'Local details escaped their section');
     const localRemove = localGrid.querySelector('.pl-detail .actions button');

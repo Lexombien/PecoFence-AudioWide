@@ -66,7 +66,7 @@ const CALLS: &str = "time.now time.format http.get http.post data.read data.writ
     clipboard.setFiles clipboard.setImage sys.cpu sys.memory sys.drives sys.ip sys.network \
     sys.battery sys.gpu open openSystem run folder.pick folder.list folder.read folder.write folder.mkdir \
     folder.trash folder.writeBytes folder.url folder.pickFile notify launch.list \
-    launch.open launch.pick launch.remove media.current media.control apps.running apps.front \
+    launch.open launch.pick launch.remove media.current media.control particles.screens apps.running apps.front \
     drop.read drop.text drop.save pointer focus caret mediakeys";
 
 /// A step of a drag over the page (`WebFence::page_drag`).
@@ -213,8 +213,11 @@ struct Live {
     _events: Vec<EventRegistration>,
 }
 
+mod audio_overlay;
+
 /// One fence's page.
 pub struct WebFence {
+    overlay: audio_overlay::State,
     pub plugin: Plugin,
     pub fence: FenceId,
     /// The visual the page is drawn into; the fence puts it into its content panel.
@@ -359,7 +362,7 @@ impl WebFence {
     /// the fence at first; the page's calls and failures go to the app through `queue`.
     pub fn start(
         env: &Environment,
-        stack: &pecofence_render::RenderStack,
+        stack: &Rc<pecofence_render::RenderStack>,
         hwnd: HWND,
         fence: FenceId,
         plugin: Plugin,
@@ -369,6 +372,7 @@ impl WebFence {
         post: Post,
     ) -> Rc<Self> {
         let web = Rc::new_cyclic(|me| Self {
+            overlay: audio_overlay::State::default(),
             visual: stack.compositor.create_container_visual(),
             plugin,
             fence,
@@ -1031,7 +1035,14 @@ impl WebFence {
         // A button went down (WM_LBUTTONDOWN, ...): the page keeps the mouse until all are up.
         let down = matches!(message, 0x0201 | 0x0204 | 0x0207 | 0x020B);
         let up = matches!(message, 0x0202 | 0x0205 | 0x0208 | 0x020C);
-        if down {
+        // A scrub may take longer than PRESS_GRACE. Refresh only an unused real
+        // press on its captured release, never create another grant for the gesture.
+        if down
+            || (message == 0x0202
+                && self.captured.get()
+                && self.pressed.get().is_some()
+                && self.plugin.id == "audio-wide")
+        {
             self.pressed.set(Some(Instant::now()));
         }
         if down && !self.captured.replace(true) {
@@ -1251,6 +1262,9 @@ impl WebFence {
         if self.shown.replace(shown) == shown {
             return;
         }
+        if !shown {
+            self.stop_audio_overlay();
+        }
         self.hidden_at.set((!shown).then(Instant::now));
         self.event(
             if shown { "show" } else { "hide" },
@@ -1330,6 +1344,7 @@ impl WebFence {
 
 impl Drop for WebFence {
     fn drop(&mut self) {
+        self.stop_audio_overlay();
         if let Some(live) = self.live.get_mut().take() {
             let _ = live.controller.close();
             tracing::info!(plugin = %self.plugin.id, fence = %self.fence, "web plugin: page closed");

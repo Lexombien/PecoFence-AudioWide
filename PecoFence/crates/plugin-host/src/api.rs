@@ -159,8 +159,15 @@ pub fn refusal(p: &Permissions, name: &str, args: &Value) -> Option<String> {
         ),
         "media.current" => (p.media.reads(), "permissions.media".into()),
         "media.control" => (
-            p.media.controls() && ["playpause", "next", "previous"].contains(&arg(0)),
-            "permissions.media control and playpause, next or previous".into(),
+            p.media.controls()
+                && match arg(0) {
+                    "playpause" | "next" | "previous" => true,
+                    "seek" => args[1].as_f64().is_some_and(|x| x.is_finite() && x >= 0.0),
+                    "volume" => args[1].as_f64().is_some_and(|x| (0.0..=1.0).contains(&x)),
+                    "mute" => matches!(args[1].as_u64(), Some(0 | 1)),
+                    _ => false,
+                },
+            "permissions.media control and a valid playback or volume command".into(),
         ),
         "apps.running" | "apps.front" => (!p.apps.is_empty(), "permissions.apps".into()),
         // A web page's: the keyboard's media keys, taken or given back.
@@ -549,6 +556,22 @@ mod tests {
             None
         );
         assert!(refusal(&control, "media.control", &json!(["seek"])).is_some());
+        for args in [
+            json!(["seek", 71.5]),
+            json!(["mute", 0]),
+            json!(["volume", 0.38]),
+        ] {
+            assert!(refusal(&read, "media.control", &args).is_some());
+            assert_eq!(refusal(&control, "media.control", &args), None);
+        }
+        for args in [
+            json!(["seek", -1]),
+            json!(["mute", 2]),
+            json!(["volume", 1.1]),
+            json!(["volume", "loud"]),
+        ] {
+            assert!(refusal(&control, "media.control", &args).is_some());
+        }
         // Interface 3: the pointer, and the focus with the caret, each by its own permission.
         let seeing = |pointer: bool, focus: bool| Permissions {
             pointer,

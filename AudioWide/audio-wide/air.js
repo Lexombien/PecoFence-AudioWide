@@ -29,12 +29,13 @@ window.createAir = function () {
   let mode="", vi=true, index=0, pair, notify, lastPulse=0;
   const tr=(a,b)=>vi?a:b;
   const defaults=(type,on=false)=>({type,on,speed:1,count:byId[type][3],size:1,opacity:.85,
-    motion:"beat",strength:3.5,bassVersion:1,fade:.16,front:false,paint:type==="burst"?"match":"natural",color:"#ffaec7",ramp:ink.read(null,"air")});
+    screen:"frame",motion:"beat",strength:3.5,bassVersion:1,fade:.16,front:false,paint:type==="burst"?"match":"natural",color:"#ffaec7",ramp:ink.read(null,"air")});
   function parse(v,base){
     if(!v||!Object.hasOwn(byId,v.type))return base;
     const r=defaults(v.type);
     // A layer explicitly set to ignore audio must stay that way on upgrade.
-    r.motion=["beat","level","steady"].includes(v.motion)?v.motion:v.reactive===false?"steady":"beat";
+    if(typeof v.screen==="string"&&v.screen.length<=100)r.screen=v.screen;
+    r.motion=["beat","spectrum","level","steady"].includes(v.motion)?v.motion:v.reactive===false?"steady":"beat";
     for(const k of ["on","front"]) if(typeof v[k]==="boolean")r[k]=v[k];
     for(const [k,a,b] of [["speed",.1,3],["count",4,160],["size",.4,2.5],["opacity",.05,1],["strength",.1,6],["fade",0,.35]])
       if(Number.isFinite(v[k]))r[k]=max(a,min(b,v[k]));
@@ -49,6 +50,54 @@ window.createAir = function () {
   let stored={};try{stored=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch{}
   for(const [id] of window.audioStyles){
     profiles[id]=[parse(stored[id]?.[0],defaults("burst",id==="trapnation")),parse(stored[id]?.[1],defaults("sakura"))];
+  }
+  // The host supplies display IDs and manages one transparent surface per
+  // selected output. No second audio capture or second media session.
+  let monitors=[],ready=false,pending=false,wanted="",nextCheck=0,lastSend=-Infinity,lastConfig="",resend=0;
+  const external=()=>pair?.map(a=>a.on?a.screen:"frame")||[];
+  const available=a=>ready && a.screen!=="frame" && monitors.some(m=>a.screen==="all"||m.id===a.screen);
+  function screenOptions(){
+    if(!pair)return;
+    const a=pair[index],select=$("air-screen");
+    $("air-screen-label").textContent=tr("Phạm vi","Display");
+    const choices=[new Option(tr("Trong khung","Inside frame"),"frame")];
+    monitors.forEach((m,i)=>{
+      const num=i+1;
+      choices.push(new Option(tr("Màn hình ","Display ")+num+(m.primary?tr(" · Chính"," · Primary"):"")+" · "+m.width+" × "+m.height,m.id));
+    });
+    choices.push(new Option(tr("Tất cả màn hình","All displays"),"all"));
+    if(!choices.some(o=>o.value===a.screen))choices.push(new Option(tr("Màn hình đã ngắt","Disconnected display"),a.screen));
+    select.replaceChildren(...choices);select.value=a.screen;
+    select.disabled=!window.pf?.particles?.screens;
+    $("air-screen-info").textContent=select.disabled?tr("Cần PecoFence hỗ trợ hạt toàn màn hình.","Update PecoFence to enable desktop particles."):
+      a.screen!=="frame"&&ready&&!available(a)?tr("Màn hình đã ngắt. Tạm hiện trong khung.","Display disconnected. Showing in frame."):
+      tr("Chọn riêng cho mỗi lớp. Hạt ngoài khung không chặn chuột.","Set each layer independently. Desktop particles let clicks through.");
+  }
+  function reconnect(){wanted="";nextCheck=0;resend=0}
+  function requestScreens(now){
+    if(!window.pf?.particles?.screens||pending||!pair)return;
+    const targets=external(),id=JSON.stringify(targets);
+    if(id===wanted&&(now<nextCheck||(!targets.some(k=>k!=="frame")&&!panelOpen())))return;
+    pending=true;wanted=id;nextCheck=now+3000;
+    pf.particles.screens(targets).then(list=>{
+      if(!Array.isArray(list))throw Error();
+      const changed=!ready||JSON.stringify(list)!==JSON.stringify(monitors);
+      monitors=list;ready=true;resend=0;
+      if(changed)screenOptions();
+    }).catch(()=>{ready=false;wanted=id;nextCheck=performance.now()+5000;screenOptions()})
+      .finally(()=>pending=false);
+  }
+  function transmit(cfg,phase){
+    const now=performance.now();
+    requestScreens(now);
+    if(!ready||now-lastSend<32||!pair.some(a=>a.on&&available(a)))return;
+    lastSend=now;
+    const {paint,tone1,tone2,tone3,stops,alternate}=cfg;
+    const data={pair,colors:{paint,tone1,tone2,tone3,stops,alternate}};
+    const sig=JSON.stringify(data);
+    const frame={phase,signals};
+    if(sig!==lastConfig||now>=resend){frame.config=data;resend=now+550;lastConfig=sig}
+    window.chrome?.webview?.postMessage({call:"particles.frame",args:[frame]});
   }
   function save(){
     try{localStorage.setItem(key,JSON.stringify(profiles));return true}
@@ -158,7 +207,24 @@ window.createAir = function () {
     input=sqrt(power);
     return input>.0018;
   }
+  // Positive changes across every displayed band. Unlike level, a sustained
+  // chord settles back to base speed. Integrating velocity keeps paths continuous.
+  let past=new Float32Array(0),swell=0;
+  function spectrumPulse(raw,n,dt){
+    if(past.length!==n){past=new Float32Array(n);swell=0}
+    let flux=0,rise=0;
+    for(let i=0;i<n;i++){
+      const x=raw?max(0,raw[i]||0):0,d=max(0,x-past[i]);
+      flux+=d*d;rise=max(rise,d);
+      past[i]+= (x-past[i])*(1-Math.exp(-dt/(x>past[i]?42:105)));
+    }
+    const goal=min(1,4.2*sqrt(flux/max(1,n))+.85*rise);
+    swell+=(goal-swell)*(1-Math.exp(-dt/(goal>swell?24:177)));
+    return swell;
+  }
+  function dynamic(a){return a.motion==="beat"||a.motion==="spectrum"}
   function resetBass(){
+    past.fill(0);swell=lastPulse=0;
     input=null;background=hold=cooldown=goal=boost=0;recentPeak=.009;
   }
   function trackBeat(raw,n,bassEnd,dt){
@@ -290,13 +356,14 @@ window.createAir = function () {
     }
     for(const k of ["on","front"])$("air-"+k).checked=a[k];
     for(const k of ["type","paint","color","motion"])$("air-"+k).value=a[k];
+    screenOptions();
     $("air-color").hidden=a.paint!=="custom";
     $("air-ink").hidden=a.paint!=="gradient";
     if(a.paint==="gradient")gradientEditor(a.ramp,vi);
-    $("air-strength").closest("label").hidden=a.motion!=="beat";
-    $("air-rate").hidden=a.motion!=="beat";
+    $("air-strength").closest("label").hidden=!dynamic(a);
+    $("air-rate").hidden=!dynamic(a);
     $("air-now").textContent=tr("Tốc độ hiện tại","Current speed");
-    $("air-label-speed").textContent=a.motion==="beat"?tr("Tốc độ nền","Base speed"):tr("Tốc độ","Speed");
+    $("air-label-speed").textContent=dynamic(a)?tr("Tốc độ nền","Base speed"):tr("Tốc độ","Speed");
     $("air-strength").title=tr("Mức tăng tối đa so với tốc độ nền khi có nhịp mạnh","Maximum speed increase on strong beats");
     for(const [k] of sliders){
       $("air-"+k).value=String(a[k]);$("air-val-"+k).value=label(k,a[k]);
@@ -308,7 +375,7 @@ window.createAir = function () {
     vi=isVi;mode=id;pair=profiles[id];index=0;
     const name=vi?1:2;
     $("air-motion").replaceChildren(new Option(tr("Tăng tốc theo bass","Bass acceleration"),"beat"),
-      new Option(tr("Theo âm lượng","Follow volume"),"level"),new Option(tr("Bay đều","Steady"),"steady"));
+      new Option(tr("Tăng tốc theo toàn phổ","Full-spectrum acceleration"),"spectrum"),new Option(tr("Theo âm lượng","Follow volume"),"level"),new Option(tr("Bay đều","Steady"),"steady"));
     $("air-type").replaceChildren(...types.map(row=>new Option(row[name],row[0])));
     $("air-paint").replaceChildren(new Option(tr("Màu gốc","Natural"),"natural"),
       new Option(tr("Theo phổ","Match effect"),"match"),new Option(tr("Một màu","Solid"),"custom"),new Option(tr("Chuyển màu","Gradient"),"gradient"));
@@ -321,6 +388,9 @@ window.createAir = function () {
     notify=tell;gradientEditor=ink.editor($("air-ink"),"air",save,tell);preview=$("air-preview");previewContext=preview.getContext("2d");
     for(let i=0;i<2;i++)$("air-slot"+i).onclick=()=>{index=i;refresh()};
     for(const k of ["on","front"])$("air-"+k).onchange=e=>{pair[index][k]=e.target.checked;refresh();save()};
+    $("air-screen").onchange=e=>{
+      const a=pair[index];a.screen=e.target.value;a.on=true;reconnect();refresh();save();
+    };
     $("air-motion").onchange=e=>{pair[index].motion=e.target.value;refresh();save()};
     $("air-type").onchange=e=>{
       const a=pair[index];a.type=e.target.value;a.on=true;a.count=byId[a.type][3];
@@ -350,37 +420,81 @@ window.createAir = function () {
   }
   function panelOpen(){return !$("studio").hidden&&!$("air-panel").hidden}
   function active(){return !!pair && (pair[0].on||pair[1].on||panelOpen())}
-  function draw(c,w,h,dt,bands,n,cfg,raw=bands,bassEnd=Math.ceil(n*.43),phase=0,acceleration=trackBeat(raw,n,bassEnd,dt)){
-    if(!active()){lastPulse=0;return}
+
+  // Compute once per frame, even with both particle layers off.
+  const signals={beat:0,spectrum:0,level:0};
+  function sample(raw,bands,n,dt,beat){
+    signals.beat=beat;signals.spectrum=spectrumPulse(raw,n,dt);
     let peak=0,total=0;
-    for(let i=0;i<n;i++){peak=max(peak,bands[i]);total+=bands[i]}
-    const energy=min(1,.55*peak+1.35*total/n);
+    if(raw)for(let i=0;i<n;i++){peak=max(peak,bands[i]);total+=bands[i]}
+    const energy=min(1,.55*peak+1.35*total/max(n,1));
     lastPulse+=(energy-lastPulse)*(1-Math.exp(-dt/(energy>lastPulse?45:215)));
+    signals.level=lastPulse;
+    return signals;
+  }
+  function draw(c,w,h,dt,bands,n,cfg,raw=bands,bassEnd=Math.ceil(n*.43),phase=0,acceleration=trackBeat(raw,n,bassEnd,dt)){
+    if(!pair)return;
+    transmit(cfg,phase);
+    if(!active())return;
+    const spectrum=signals.spectrum;
     const show=panelOpen();
     for(let i=0;i<2;i++){
       const a=pair[i],s=slots[i];
       if(!a.on && !(show&&i===index))continue;
       // Only advance time. Changing the rate never offsets a position or resets
       // a flight phase. A beat at 100% can add up to one base speed.
-      const extra=a.motion==="beat" ? acceleration*a.strength :
+      const response=a.motion==="spectrum"?spectrum:acceleration;
+      const extra=dynamic(a) ? response*a.strength :
         a.motion==="level" ? lastPulse*(a.type==="burst"?1.8:.45) : 0;
       const speed=a.speed*(1+extra);
       s.clock+=dt*.001*speed;
       // Keep wings readable even when a hit makes the flight several times faster.
       s.wingTime+=dt*.001*a.speed*(1+min(.32,extra*.12));
-      if(show && i===index && a.motion==="beat"){
+      if(show && i===index && dynamic(a)){
         const label=speed.toFixed(2)+"×";
         if($("air-readout").value!==label){
           $("air-readout").value=label;
-          $("air-meter").style.transform="scaleX("+acceleration.toFixed(3)+")";
+          $("air-meter").style.transform="scaleX("+response.toFixed(3)+")";
         }
       }
-      if(a.on)paintLayer(c,w,h,a,s,cfg,lastPulse,false,phase);
+      if(a.on&&!available(a))paintLayer(c,w,h,a,s,cfg,lastPulse,false,phase);
       if(show&&i===index){
         previewContext.setTransform(2,0,0,2,0,0);previewContext.clearRect(0,0,132,48);
         paintLayer(previewContext,132,48,a,s,cfg,lastPulse,true,phase);
       }
     }
   }
-  return {init,sync,draw,active,feedBass,resetBass,trackBeat};
+  function project(canvas,display){
+    const c=canvas.getContext("2d");
+    let current=null,last="",pulse={beat:0,spectrum:0,level:0},phase=0,at=0,received=0,raf=0;
+    const number=Number(display.match(/([0-9]+)$/)?.[1]||1);
+    slots.forEach((s,i)=>s.items=seeds(57691+i*773+number*3421));
+    function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+    resize();addEventListener("resize",resize);
+    function tick(now){
+      raf=0;
+      if(!current||now-received>2000){c.clearRect(0,0,canvas.width,canvas.height);return}
+      raf=requestAnimationFrame(tick);
+      if(now-at<30)return;
+      const dt=Math.min(80,now-at)/1000;at=now;
+      c.clearRect(0,0,canvas.width,canvas.height);
+      for(let i=0;i<2;i++){
+        const a=current.pair[i],s=slots[i];
+        if(!a.on||(a.screen!=="all"&&a.screen!==display))continue;
+        const extra=dynamic(a)?pulse[a.motion]*a.strength:a.motion==="level"?pulse.level*(a.type==="burst"?1.8:.45):0;
+        s.clock+=dt*a.speed*(1+extra);s.wingTime+=dt*a.speed*(1+min(.32,extra*.12));
+        paintLayer(c,canvas.width,canvas.height,a,s,current.colors,pulse.level,false,phase);
+      }
+    }
+    window.pf.on("airFrame",msg=>{
+      if(msg.config){
+        const id=JSON.stringify(msg.config);
+        if(last!==id){last=id;current=msg.config}
+      }
+      if(!current)return;
+      received=performance.now();pulse=msg.signals;phase=msg.phase;
+      if(!raf)raf=requestAnimationFrame(tick);
+    });
+  }
+  return {init,sync,draw,sample,active,feedBass,resetBass,trackBeat,project,reconnect};
 };

@@ -15,6 +15,7 @@
       <span id="track-text" class="track-text"></span>
     </div>
 
+    <div id="player" role="group" hidden></div>
     <output id="quick-scale" hidden></output>
     <div id="dock" class="m3-dock" hidden role="toolbar" aria-label="Visualizer controls">
       <div class="m3-switcher" role="group" aria-label="Style">
@@ -69,6 +70,7 @@
         </section>
         <section id="sources">
           <div class="line"><label><input type="checkbox" id="automatic"><span data-t="auto"></span></label><span id="native-status" role="status"></span></div>
+          <div class="source-name"><span data-t="sourceLabel"></span><strong id="source-device" dir="auto"></strong></div>
           <div class="source-buttons">
             <button id="native-open" class="primary"></button>
             <button id="native-pick" data-t="relink" hidden></button>
@@ -76,11 +78,15 @@
             <button id="resume-auto" data-t="resume" hidden></button>
           </div>
           <p id="source-hint"></p>
+          <details id="share-guide"><summary data-t="shareHelp"></summary>
+            <p data-t="shareWindow"></p><p data-t="shareScreen"></p><p data-t="shareAudio"></p>
+          </details>
         </section>
       </div>
       <div id="look" hidden>
         <div class="photo-tabs"><button id="style-main" class="chosen">Hiệu ứng &amp; chữ</button><button id="style-track">Tên bài hát</button></div>
         <div id="look-main">
+        <div id="effect-place" class="aw-place"></div>
         <div id="effect-ink" class="ink"></div>
         <div class="line"><label for="logo" data-t="text"></label><select id="subject"></select></div>
         <div id="title-home">
@@ -88,6 +94,7 @@
             <div class="line" id="title-actions"><label id="inset-text-row"><input type="checkbox" id="inset-showText"><span id="inset-text-label"></span></label><button type="button" id="inset-reset" hidden></button></div>
             <div id="text-ink" class="ink"></div>
             <textarea rows="3" spellcheck="false" id="logo" maxlength="90"></textarea>
+            <div id="text-place" class="aw-place"></div>
           </div>
         </div>
         <div class="line"><label><input type="checkbox" id="cover"><span data-t="cover"></span></label><button id="reset-label" data-t="original"></button></div>
@@ -126,6 +133,7 @@
               <label class="air-scale"><span id="lbl-dy"></span><input type="range" min="-100" max="100" step="1" id="inset-dy" aria-labelledby="lbl-dy"><output id="inset-value-dy"></output></label>
               <label class="air-scale"><span id="lbl-alpha"></span><input type="range" min="0" max="100" step="1" id="inset-alpha" aria-labelledby="lbl-alpha"><output id="inset-value-alpha"></output></label>
               <label class="inset-bass-switch"><input type="checkbox" id="inset-pulse"><span id="inset-pulse-label"></span></label>
+              <div class="line" id="image-motion-row" hidden><label id="image-motion-label" for="image-motion"></label><select id="image-motion"></select></div>
               <label class="air-scale" id="pulse-amount" hidden><span id="lbl-bounce"></span><input type="range" min="1" max="40" step="1" id="inset-bounce" aria-labelledby="lbl-bounce"><output id="inset-value-bounce" for="inset-bounce"></output></label>
             </div>
           </div>
@@ -136,6 +144,8 @@
           <button id="air-slot0"></button><button id="air-slot1"></button>
           <label><input id="air-on" type="checkbox"><span data-air="on"></span></label>
         </div>
+        <div class="line" id="air-output"><label for="air-screen" id="air-screen-label"></label><select id="air-screen"></select></div>
+        <p id="air-screen-info"></p>
         <div class="air-kind">
           <select id="air-type"></select>
           <canvas id="air-preview" width="264" height="96" aria-hidden="true"></canvas>
@@ -154,7 +164,9 @@
         </div>
         <p data-air="hint"></p>
       </div>
+      <div id="play-editor" hidden></div>
     </div>
+    <button type="button" id="panel-resize"></button>
     <div id="notice" role="status" hidden></div>
   </section>
   <script src="catalog.js" defer></script>
@@ -164,6 +176,7 @@
   <script src="panel.js" defer></script>
   <script src="inset.js" defer></script>
   <script src="track.js" defer></script>
+  <script src="controls.js" defer></script>
   <script src="studio.js" defer></script>
   <script src="app.js" defer></script>
 </body>

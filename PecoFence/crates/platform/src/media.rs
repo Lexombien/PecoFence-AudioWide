@@ -234,16 +234,65 @@ impl Sessions {
     }
 
     /// `playpause`, `next` or `previous` in the current session: whether the app took it.
-    pub fn control(&self, what: &str) -> Result<bool> {
+    pub fn control(&self, what: &str, seconds: Option<f64>) -> Result<bool> {
         let Some(s) = self.session() else {
             return Ok(false);
         };
         let done = match what {
             "next" => s.TrySkipNextAsync()?,
             "previous" => s.TrySkipPreviousAsync()?,
-            _ => s.TryTogglePlayPauseAsync()?,
+            "playpause" => s.TryTogglePlayPauseAsync()?,
+            "seek" => {
+                let Some(seconds) = seconds.filter(|s| s.is_finite() && *s >= 0.0) else {
+                    return Ok(false);
+                };
+                let t = s.GetTimelineProperties()?;
+                let start = t.StartTime()?.duration;
+                let end = t.EndTime()?.duration;
+                if end <= start {
+                    return Ok(false);
+                }
+                let at = start
+                    .saturating_add((seconds * 1e7).round() as i64)
+                    .min(end);
+                s.TryChangePlaybackPositionAsync(at)?
+            }
+            _ => return Ok(false),
         };
         wait(done, "control")
+    }
+}
+
+/// Default multimedia output, independent of which player owns the media session.
+/// A read never changes mute or volume. Writes require a gesture in the web host.
+pub fn master_output(change: Option<(&str, f64)>) -> Result<(f32, bool)> {
+    use crate::audio_output_bindings::*;
+    let _com = crate::com::MtaGuard::init()?;
+    // SAFETY: COM is initialized on this worker, all interfaces are used on this thread.
+    // The endpoint receives a bounded scalar and no optional event context.
+    unsafe {
+        let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL as u32)?;
+        let output = devices.GetDefaultAudioEndpoint(eRender, eMultimedia)?;
+        let endpoint: IAudioEndpointVolume = output.Activate(CLSCTX_ALL as u32, None)?;
+        if let Some((name, v)) = change {
+            match name {
+                "volume" if (0.0..=1.0).contains(&v) => endpoint
+                    .SetMasterVolumeLevelScalar(v as f32, std::ptr::null())
+                    .ok()?,
+                "mute" if v == 0.0 || v == 1.0 => {
+                    endpoint.SetMute(v == 1.0, std::ptr::null()).ok()?
+                }
+                _ => {
+                    return Err(windows_core::Error::from_hresult(windows_core::HRESULT(
+                        0x80070057u32 as i32,
+                    )));
+                }
+            }
+        }
+        Ok((
+            endpoint.GetMasterVolumeLevelScalar()?,
+            endpoint.GetMute()?.as_bool(),
+        ))
     }
 }
 

@@ -13,6 +13,7 @@
     Windows.Media.Control.IGlobalSystemMediaTransportControlsSession.GetTimelineProperties
     Windows.Media.Control.IGlobalSystemMediaTransportControlsSession.GetPlaybackInfo
     Windows.Media.Control.IGlobalSystemMediaTransportControlsSession.TryTogglePlayPauseAsync
+    Windows.Media.Control.IGlobalSystemMediaTransportControlsSession.TryChangePlaybackPositionAsync
     Windows.Media.Control.IGlobalSystemMediaTransportControlsSession.TrySkipNextAsync
     Windows.Media.Control.IGlobalSystemMediaTransportControlsSession.TrySkipPreviousAsync
     Windows.Media.Control.IGlobalSystemMediaTransportControlsSession.MediaPropertiesChanged

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show preview images for local plugins. AudioWide 3.3 can draw its particle layers on individual monitors or all displays while retaining normal desktop input. WebView2 uses the selected interface language at startup.
+
 - Local Vietnamese/English edition based on 0.5.7. The interface starts in Vietnamese.
   Settings → General switches between Tiếng Việt and English without a restart.
   Old language preferences other than English are mapped to Vietnamese on import.

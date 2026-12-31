@@ -50,6 +50,15 @@ mod capture_bindings;
     non_snake_case,
     non_upper_case_globals,
     non_camel_case_types,
+    clippy::all,
+    dead_code,
+    unused_imports
+)]
+mod audio_output_bindings;
+#[allow(
+    non_snake_case,
+    non_upper_case_globals,
+    non_camel_case_types,
     clippy::upper_case_acronyms,
     clippy::missing_transmute_annotations,
     clippy::useless_transmute,

@@ -180,6 +180,20 @@ impl GlobalSystemMediaTransportControlsSession {
             .and_then(|| windows_core::imp::Type::from_abi(result__))
         }
     }
+    pub(crate) fn TryChangePlaybackPositionAsync(
+        &self,
+        requestedplaybackposition: i64,
+    ) -> windows_core::Result<windows_future::IAsyncOperation<bool>> {
+        unsafe {
+            let mut result__ = core::mem::zeroed();
+            (windows_core::Interface::vtable(self).TryChangePlaybackPositionAsync)(
+                windows_core::Interface::as_raw(self),
+                requestedplaybackposition,
+                &mut result__,
+            )
+            .and_then(|| windows_core::imp::Type::from_abi(result__))
+        }
+    }
     pub(crate) fn MediaPropertiesChanged<F>(
         &self,
         handler: F,
@@ -725,7 +739,11 @@ pub struct IGlobalSystemMediaTransportControlsSession_Vtbl {
     TryChangeAutoRepeatModeAsync: usize,
     TryChangePlaybackRateAsync: usize,
     TryChangeShuffleActiveAsync: usize,
-    TryChangePlaybackPositionAsync: usize,
+    pub TryChangePlaybackPositionAsync: unsafe extern "system" fn(
+        *mut core::ffi::c_void,
+        i64,
+        *mut *mut core::ffi::c_void,
+    ) -> windows_core::HRESULT,
     TimelinePropertiesChanged: usize,
     RemoveTimelinePropertiesChanged: usize,
     PlaybackInfoChanged: usize,

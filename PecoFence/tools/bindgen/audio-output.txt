@@ -1,0 +1,14 @@
+--out crates/platform/src/audio_output_bindings.rs
+--flat --dead-code
+--filter
+    MMDeviceEnumerator
+    IMMDeviceEnumerator.GetDefaultAudioEndpoint
+    IMMDevice.Activate
+    eRender
+    eMultimedia
+    IAudioEndpointVolume.GetMasterVolumeLevelScalar
+    IAudioEndpointVolume.SetMasterVolumeLevelScalar
+    IAudioEndpointVolume.GetMute
+    IAudioEndpointVolume.SetMute
+    CLSCTX_ALL
+    CoCreateInstance

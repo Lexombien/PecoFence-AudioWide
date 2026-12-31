@@ -48,12 +48,12 @@
     vi: {
       modes: {bars:"Vạch", lano:"Lano", monstercat:"Monstercat", cube:"Khối", wave:"Sóng",
               matrix:"Chấm", trapnation:"TrapNation", frost:"Frost", ocean:"Ocean", triad:"The Dark Triad"},
-      auto:"Tự động", sys:"Sys", mic:"Mic", live:"Đang phát", idle:"Chờ", offline:"Bridge",
+      auto:"Tự động", sys:"Hệ thống", mic:"Micrô", live:"Đang phát", idle:"Chờ", offline:"Chưa kết nối",
       tipLive:"Đang nhận âm thanh", tipIdle:"Đang chờ âm thanh",
       tipOffline:"Mở cài đặt âm thanh", tipPrev:"Kiểu trước",
       tipNext:"Kiểu tiếp theo", tipGain:"Độ nhạy",
       tipSys:"Chọn âm thanh hệ thống và bật chia sẻ âm thanh",
-      tipMic:"Dùng mic hoặc Stereo Mix"
+      tipMic:"Dùng micrô hoặc nguồn trộn âm thanh"
     }
   };
 
@@ -149,6 +149,7 @@
 
   // Built-in Web Audio capture ("none" | "sys" | "mic")
   var webAudioKind = "none", captureRequest = 0;
+  var outputName="", streamName="", lastHostSettings=null;
   var webAudioCtx = null;
   var webAudioAnalyser = null;
   var webAudioStream = null;
@@ -157,6 +158,7 @@
 
   function stopWebAudio() {
     captureRequest++;
+    streamName="";
     webAudioKind = "none";
     if (webAudioStream) {
       var tracks = webAudioStream.getTracks();
@@ -232,11 +234,13 @@
     const audio=stream.getAudioTracks()[0];
     if(!audio || audio.readyState==="ended"){
       stream.getTracks().forEach(track=>track.stop());
-      studio.tell(vi?"Chưa có tiếng. Bật Share with system audio.":"Enable Share with system audio.");
+      studio.tell(vi?"Chưa có tiếng. Bật “Chia sẻ âm thanh hệ thống”.":"Enable Share with system audio.");
       return;
     }
     stopWebAudio();
     webAudioStream=stream; webAudioKind=kind;
+    // Use the audio track label only. A shared window title is not an output device.
+    streamName=String(audio.label||"").trim().slice(0,180);
     try{connectAudio(stream)}catch(e){stopWebAudio();return}
     audio.addEventListener("ended",function(){if(webAudioStream===stream)stopWebAudio()});
     setBridgeState("live");
@@ -389,6 +393,7 @@
 
   function updateMedia(mediaObj) {
     state.media = mediaObj || null;
+    studio.controls.session(state.media);
     syncUi();
 
     if (!cfg.cover || bridgeKind === "windows") return;
@@ -539,10 +544,14 @@
       statusBadge.title = t.tipOffline;
     }
 
-    var sourceName=bridgeKind==="windows"&&bridgeRev===29?"windows29":bridgeKind;
+    var sourceName=bridgeKind==="windows"&&bridgeRev===29?"windows29":
+      bridgeKind==="windows"&&bridgeRev===30?"windows30":bridgeKind;
+    studio.device(webAudioKind==="none" ? (cfg.automatic&&bridgeKind==="windows"?outputName:"") : streamName);
     studio.sync(vi, state.mode, webAudioKind === "none" ? (cfg.automatic ? sourceName : "off") : webAudioKind);
     if (webAudioKind === "none" && !cfg.automatic) statusLabel.textContent = vi ? "Đã tắt" : "Off";
     else if (webAudioKind === "none" && bridgeKind === "windows") statusLabel.textContent = "AudioWide";
+    if(streamName && webAudioKind!=="none")statusBadge.title=streamName;
+    if(outputName&&webAudioKind==="none"&&cfg.automatic&&bridgeKind==="windows")statusBadge.title=outputName;
     studio.track.sync(vi,state.showTrack,state.media);
   }
 
@@ -612,7 +621,9 @@
           var payload = JSON.parse(res.body);
           if (payload && payload.aw === 2) {
             var nextKind = payload.error ? "error" : "windows";
-            if (bridgeKind !== nextKind || !usingBridge || bridgeRev!==(payload.rev||0)) {
+            var output=typeof payload.output==="string"?payload.output.trim().slice(0,180):"";
+            if (bridgeKind !== nextKind || !usingBridge || bridgeRev!==(payload.rev||0) || outputName!==output) {
+              outputName=output;
               bridgeRev=payload.rev||0;
               bridgeKind = nextKind; usingBridge = true; plan = null; syncUi();
             }
@@ -1467,10 +1478,12 @@
     // Sample once before either pass. Inset images can pulse with both particle layers off.
     var liveBands=state.bridgeState === "live" ? raw : null;
     var beat=studio.air.trackBeat(liveBands,BANDS,bassBands,dt);
-    studio.photos.setBeat(beat);
+    const signals=studio.air.sample(liveBands,smoothBands,BANDS,dt,beat);
+    studio.photos.setBeat(signals);
     ctx.clearRect(0, 0, state.width, state.height);
 
     ctx.save();
+    studio.controls.translate(ctx,state.width,state.height);
     transformEffect(studio.effectScale());
     ctx.save();
     if (MODE_IDS.indexOf(state.mode) >= 10) {
@@ -1501,7 +1514,7 @@
     // Apply the exact same transform to inset photos and labels, but never
     // to the optional particle layers or the separate background image.
     studio.photos.finish(ctx);
-    studio.finishTitle(ctx,phase);
+    studio.finishTitle(ctx,phase,signals);
     ctx.restore();
     studio.air.draw(ctx,state.width,state.height,dt,smoothBands,BANDS,cfg,liveBands,bassBands,phase,beat);
 
@@ -1568,13 +1581,18 @@
 
     applyTheme(window.pf.theme);
     applyLang(window.pf.lang);
-    applySettings(window.pf.settings);
+    lastHostSettings=window.pf.settings||{};
+    applySettings(lastHostSettings);
     loadLocalPrefs();
     syncUi();
 
     window.pf.on("theme", function (t) { applyTheme(t); });
     window.pf.on("lang", function (l) { applyLang(l); });
-    window.pf.on("settings", function (s) { applySettings(s); saveLocalPrefs(); });
+    window.pf.on("settings", function (s) {
+      const changed=Object.fromEntries(Object.entries(s||{}).filter(([name,value])=>lastHostSettings[name]!==value));
+      lastHostSettings={...s};
+      applySettings(changed);saveLocalPrefs();
+    });
     window.pf.on("resize", function () { resizeCanvas(); });
     window.pf.on("hide", function () {
       studio.hideDock();
@@ -1586,6 +1604,7 @@
       stopLoop();
     });
     window.pf.on("show", function () {
+      studio.air.reconnect();
       state.visible = true;
       if (webAudioCtx && webAudioCtx.state === "suspended") {
         webAudioCtx.resume().catch(function () {});

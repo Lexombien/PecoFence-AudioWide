@@ -4,7 +4,7 @@ use windows::{
     core::PCWSTR,
     Win32::{
         Devices::FunctionDiscovery::PKEY_Device_FriendlyName,
-        Foundation::{HWND, LPARAM, WPARAM},
+        Foundation::{HWND, LPARAM, RECT, WPARAM},
         System::Com::StructuredStorage::{PropVariantClear, PropVariantToStringAlloc},
     },
 };
@@ -62,7 +62,7 @@ unsafe fn device_id(d: &IMMDevice) -> Result<String> {
     CoTaskMemFree(Some(id.as_ptr().cast()));
     Ok(text?)
 }
-unsafe fn label(d: &IMMDevice) -> Result<String> {
+pub(super) unsafe fn label(d: &IMMDevice) -> Result<String> {
     let store = d.OpenPropertyStore(STGM_READ)?;
     let mut value = store.GetValue(&PKEY_Device_FriendlyName)?;
     let text = PropVariantToStringAlloc(&value);
@@ -117,6 +117,7 @@ impl Options {
             let id = device_id(&d)?;
             let name = label(&d).unwrap_or_else(|_| format!("Thiết bị phát {}", i + 1));
             let tag = if id == default {
+                items[0].1 = format!("Theo mặc định Windows  ·  {name}");
                 "  ·  mặc định"
             } else {
                 ""
@@ -149,7 +150,8 @@ fn template(enabled: bool) -> Vec<u32> {
         | WS_SYSMENU.0
         | DS_SETFONT as u32
         | DS_CENTER as u32
-        | DS_MODALFRAME as u32;
+        | WS_THICKFRAME.0
+        | WS_MAXIMIZEBOX.0;
     let mut t = vec![
         style as u16,
         (style >> 16) as u16,
@@ -158,23 +160,23 @@ fn template(enabled: bool) -> Vec<u32> {
         7,
         0,
         0,
-        298,
-        139,
+        382,
+        204,
         0,
         0,
     ];
-    string(&mut t, "AudioWide 2.9  ·  Âm thanh Windows");
+    string(&mut t, "AudioWide 3.0  ·  Âm thanh Windows");
     t.push(10);
     string(&mut t, "Segoe UI");
     let tab = WS_TABSTOP.0;
     let buttons=[
-        (0x82,101,0,12,10,274,12,"Chọn loa hoặc tai nghe đang phát nhạc"),
-        (0x85,102,tab|WS_VSCROLL.0|CBS_DROPDOWNLIST as u32,12,26,274,140,""),
-        (0x82,103,0,12,48,274,28,"Lưu theo thiết bị, kể cả khi thứ tự thay đổi. Chỉ phân tích tiếng phát ra khi tiện ích yêu cầu. Không ghi âm, không lấy hình hoặc mic."),
-        (0x82,104,0,12,82,274,15,if enabled{"Đã bật khởi động cùng Windows"}else{"Chưa bật khởi động cùng Windows"}),
-        (0x80,1,tab|BS_DEFPUSHBUTTON as u32,12,106,142,22,"Lưu và chạy cùng Windows"),
-        (0x80,3,tab|if enabled{0}else{WS_DISABLED.0},159,106,80,22,"Tắt tự chạy"),
-        (0x80,2,tab,244,106,42,22,"Hủy"),
+        (0x82,101,0,12,10,358,14,"Nguồn âm thanh  ·  Chọn loa hoặc tai nghe đang phát nhạc"),
+        (0x83,102,tab|WS_VSCROLL.0|WS_BORDER.0|LBS_NOINTEGRALHEIGHT as u32,12,29,358,82,""),
+        (0x82,103,0,12,119,358,26,"Chọn mặc định để tự đổi theo Windows, hoặc chọn thiết bị để ghi nhớ. Chỉ phân tích âm thanh khi có yêu cầu, không ghi âm hay chia sẻ màn hình."),
+        (0x82,104,0,12,148,358,15,if enabled{"Đã bật khởi động cùng Windows"}else{"Chưa bật khởi động cùng Windows"}),
+        (0x80,1,tab|BS_DEFPUSHBUTTON as u32,12,171,152,22,"Lưu và chạy cùng Windows"),
+        (0x80,3,tab|if enabled{0}else{WS_DISABLED.0},170,171,92,22,"Tắt tự chạy"),
+        (0x80,2,tab,308,171,62,22,"Hủy"),
     ];
     for (class, id, flags, x, y, w, h, title) in buttons {
         if t.len() % 2 != 0 {
@@ -206,24 +208,68 @@ fn template(enabled: bool) -> Vec<u32> {
 }
 unsafe extern "system" fn dialog(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> isize {
     match msg {
+        WM_GETMINMAXINFO if lp.0 != 0 => {
+            // WM_GETMINMAXINFO carries a writable MINMAXINFO for this window.
+            let limits = &mut *(lp.0 as *mut MINMAXINFO);
+            let mut rect = RECT {
+                left: 0,
+                top: 0,
+                right: 312,
+                bottom: 180,
+            };
+            if MapDialogRect(hwnd, &mut rect).is_ok() {
+                limits.ptMinTrackSize.x = rect.right + 18;
+                limits.ptMinTrackSize.y = rect.bottom + 44;
+            }
+            1
+        }
+        WM_SIZE if wp.0 != SIZE_MINIMIZED as usize => {
+            let (width, height) = ((lp.0 & 65535) as i32, ((lp.0 >> 16) & 65535) as i32);
+            let mut units = RECT {
+                left: 0,
+                top: 0,
+                right: 100,
+                bottom: 100,
+            };
+            if MapDialogRect(hwnd, &mut units).is_err() {
+                return 0;
+            }
+            let x = |v: i32| v * units.right / 100;
+            let y = |v: i32| v * units.bottom / 100;
+            let full = width - 2 * x(12);
+            for (control, l, t, w, h) in [
+                (101, x(12), y(10), full, y(15)),
+                (102, x(12), y(29), full, height - y(122)),
+                (103, x(12), height - y(85), full, y(29)),
+                (104, x(12), height - y(54), full, y(16)),
+                (1, x(12), height - y(33), x(147), y(22)),
+                (3, x(164), height - y(33), x(78), y(22)),
+                (2, width - x(68), height - y(33), x(56), y(22)),
+            ] {
+                if let Ok(child) = GetDlgItem(Some(hwnd), control) {
+                    let _ = MoveWindow(child, l, t, w.max(1), h.max(1), true);
+                }
+            }
+            1
+        }
         WM_INITDIALOG => {
-            // The modal call owns Options until this dialog closes. The combo copies each string.
+            // The modal call owns Options until this dialog closes. The list copies each string.
             let options = &*(lp.0 as *const Options);
             for (_, s) in &options.items {
                 let text = HSTRING::from(s);
                 SendDlgItemMessageW(
                     hwnd,
                     102,
-                    CB_ADDSTRING,
+                    LB_ADDSTRING,
                     WPARAM(0),
                     LPARAM(text.as_ptr() as isize),
                 );
             }
-            SendDlgItemMessageW(hwnd, 102, CB_SETCURSEL, WPARAM(options.index), LPARAM(0));
+            SendDlgItemMessageW(hwnd, 102, LB_SETCURSEL, WPARAM(options.index), LPARAM(0));
             #[cfg(test)]
             {
                 // End the modal test before it becomes visible. Validate the actual Win32 selection.
-                let chosen = SendDlgItemMessageW(hwnd, 102, CB_GETCURSEL, WPARAM(0), LPARAM(0)).0;
+                let chosen = SendDlgItemMessageW(hwnd, 102, LB_GETCURSEL, WPARAM(0), LPARAM(0)).0;
                 let _ = EndDialog(hwnd, 100 + chosen);
             }
             1
@@ -232,7 +278,7 @@ unsafe extern "system" fn dialog(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -
             let action = match wp.0 & 0xffff {
                 1 => {
                     let index =
-                        SendDlgItemMessageW(hwnd, 102, CB_GETCURSEL, WPARAM(0), LPARAM(0)).0;
+                        SendDlgItemMessageW(hwnd, 102, LB_GETCURSEL, WPARAM(0), LPARAM(0)).0;
                     if index < 0 {
                         return 1;
                     }

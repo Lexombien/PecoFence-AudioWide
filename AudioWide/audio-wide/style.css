@@ -549,3 +549,83 @@ button:focus-visible { outline: 2px solid #98d8ff; outline-offset: 2px; }
 #studio #reset-bars {font-size:11.5px;padding:3px 7px}
 #studio #sound section p {font-size:11.5px;line-height:1.4;margin-top:3px}
 @media(max-width:320px){#studio #sound .air-scale {grid-template-columns:84px minmax(30px,1fr) 49px;font-size:11px}}
+
+/* The editor stays inside the widget even after the desktop layout changes. */
+#studio:not(.folded){width:min(540px,calc(100% - 16px));inset:0;margin:auto;height:fit-content}
+#studio.sized #pages {flex:1;max-height:none!important}
+#studio.sized #gallery {max-height:none}
+#studio #pages {padding-bottom:22px}
+#studio #panel-resize {position:absolute;bottom:2px;right:3px;width:24px;height:24px;
+  cursor:nwse-resize;touch-action:none;background:transparent;border:0;z-index:5;padding:0}
+#panel-resize::after{content:"";position:absolute;right:5px;bottom:5px;width:13px;height:13px;
+  background:repeating-linear-gradient(135deg,transparent 0 2.6px,#b5d9f7 3px 4px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+#studio.folded #panel-resize{display:none}
+#studio #sources .source-name{display:flex;gap:5px 12px;flex-wrap:wrap;align-items:baseline;
+  padding:8px 10px;background:#0c131e;border:1px solid #ffffff1c;border-radius:9px;margin:8px 0 4px}
+#studio .source-name span{font-size:12px;color:#b7c4d7}
+#source-device{color:#c8ecff;line-height:1.45;font-size:13px;overflow-wrap:anywhere;
+  min-width:0;flex:1 1 180px;font-weight:600}
+#share-guide{font-size:12px;margin-top:8px;color:#a8dcff}
+#share-guide summary{cursor:pointer}
+#studio #share-guide p{margin-top:7px;line-height:1.55}
+/* Playback and independent positions */
+#studio nav button{min-width:0;white-space:normal;line-height:1.18;overflow-wrap:anywhere}
+#studio nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#studio #pages:has(#play-editor:not([hidden])){max-height:470px}
+#studio .aw-heading{justify-content:space-between;color:var(--blue);margin:6px 0}
+#studio .aw-heading button{padding:3px 9px;font-size:11.5px}
+#studio .aw-check,#studio .play-colors{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:7px 0}
+#studio .play-colors{gap:5px 15px}
+#studio .aw-place{border-bottom:1px solid #ffffff20;padding:0 0 7px;margin:0 0 10px}
+#studio #text-place{border:0;margin-top:10px}
+#studio #play-editor p{font-size:12px;color:#c2cde0;margin:10px 0;line-height:1.5}
+#studio #play-editor input[type=color]{padding:2px;width:30px;height:26px}
+#player,#player-note{position:absolute;z-index:4;max-width:calc(100% - 12px);box-sizing:border-box;
+  border-radius:20px;color:var(--ink,#fff);border:1px solid #ffffff25;font:600 12px/1.3 "Segoe UI",sans-serif;
+  box-shadow:0 4px 16px #02071430;user-select:none;font-variant-numeric:tabular-nums}
+#player:not([hidden]){display:flex;align-items:center;gap:5px;padding:6px 10px 6px 5px;pointer-events:auto}
+#player button{padding:0;border:0;margin:0;display:grid;place-items:center;color:inherit;background:transparent;
+  flex:0 0 27px;width:27px;height:27px;border-radius:50%;cursor:pointer}
+#player button:hover:not(:disabled){background:#ffffff25}
+#player button:disabled,#player input:disabled{opacity:.45;cursor:default}
+#player button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#player button[data-icon=pause] svg{stroke-width:4}
+#player :is([data-icon=previous],[data-icon=next],[data-icon=play]) svg{fill:currentColor}
+#player #player-toggle{background:var(--accent);color:#101422;flex-basis:32px;width:32px;height:32px}
+#player #player-toggle:hover{filter:brightness(1.11)}
+#player #player-grip{cursor:grab;touch-action:none;flex-basis:17px;width:17px;opacity:.75}
+#player #player-grip:active{cursor:grabbing}
+#player #player-grip svg{stroke-width:3}
+#player-time{display:flex;align-items:center;gap:8px;flex:1;min-width:0;margin:0 5px}
+#player input[type=range]{appearance:none;flex:1;min-width:0;width:0;height:22px;cursor:pointer;background:transparent;
+  accent-color:var(--accent);padding:0;margin:0;touch-action:none}
+#player input::-webkit-slider-runnable-track{height:var(--rail,4px);border-radius:9px;
+  background:linear-gradient(to right,var(--accent) var(--pct),color-mix(in srgb,var(--ink) 24%,transparent) var(--pct))}
+#player input::-webkit-slider-thumb{appearance:none;width:var(--knob);height:var(--knob);border:1px solid #fff6;
+  border-radius:50%;background:var(--accent);margin-top:calc((var(--rail) - var(--knob))/2);box-shadow:0 1px 4px #0004}
+#player #player-volume{flex:0 1 16%;max-width:95px}
+#player.compact{flex-wrap:wrap;gap:3px 5px;padding:6px 9px;border-radius:15px}
+#player.compact #player-time{order:9;flex:1 0 95%;margin:0 5px}
+#player.compact #player-mute{margin-left:auto}
+#player.compact #player-volume{flex:1;max-width:90px}
+#player-note{left:50%;top:10px;transform:translateX(-50%);background:#12192ced;padding:7px 13px;pointer-events:none;z-index:8}
+@media(max-width:465px){#studio nav{grid-template-columns:repeat(3,minmax(0,1fr))}#studio nav button{padding:3px 1px}}
+@media(max-height:225px){#studio nav{display:flex;overflow-x:auto;scrollbar-width:thin}#studio nav button{flex:none;white-space:nowrap;padding:3px 5px}}
+
+#viz{touch-action:none}
+#viz.moving{cursor:grabbing}
+#dock{z-index:7}
+#studio #play-options .air-scale{grid-template-columns:76px minmax(0,1fr) 52px}
+#player #player-toggle{color:var(--play-contrast,#101422)}
+#player:has(#player-grip:active){outline:1px dashed var(--accent)}
+#player button:focus-visible{outline:2px solid var(--accent)}
+@media(max-width:225px){#player.compact{gap:2px;padding:4px}#player.compact button{flex-basis:22px;width:22px}#player.compact #player-volume{min-width:25px}}
+
+#studio #air-output{gap:10px;margin:8px 0 3px}
+#studio #air-output select{min-width:0;max-width:none;flex:1;font-size:12px}
+#studio #air-screen-info{margin:0 0 9px;color:#b8d1e5;font-size:11.5px}
+#studio #pages:has(#air-panel:not([hidden])){max-height:515px}
+
+#position-locks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 12px}
+#position-locks label{cursor:pointer}
+#track-pill.position-locked,#player #player-grip:disabled{cursor:default}
